@@ -31,10 +31,11 @@ public sealed partial class TripsViewModel : ObservableObject
         {
             var duration = h.Duration(now);
             Trips.Add(new TripListItem(
+                h.Id,
                 h.StartedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm"),
                 $"{h.DistanceKm:0.0} km · {(int)duration.TotalHours:00}:{duration.Minutes:00}:{duration.Seconds:00} · max {h.MaximumSpeedKmh:0} km/h"));
         }
     }
 }
 
-public sealed record TripListItem(string Title, string Details);
+public sealed record TripListItem(Guid Id, string Title, string Details);

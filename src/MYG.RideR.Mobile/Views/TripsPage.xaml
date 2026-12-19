@@ -15,6 +15,9 @@
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="vm:TripListItem">
                     <Border Style="{StaticResource CardStyle}" Margin="0,0,0,8">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnTripTapped" />
+                        </Border.GestureRecognizers>
                         <VerticalStackLayout>
                             <Label Text="{Binding Title}" />
                             <Label Style="{StaticResource CaptionLabel}" Text="{Binding Details}" />

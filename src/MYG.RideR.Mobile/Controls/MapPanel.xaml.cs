@@ -27,12 +27,8 @@ public partial class MapPanel : ContentView
     {
         InitializeComponent();
 
-        // CARTO now requires an API key ("API KEY REQUIRED" tiles). Use OSM (identifying User-Agent per its
-        // tile policy) and dim it over the dark map background so it fits the dark UI. Attribution stays visible.
-        var osm = Mapsui.Tiling.OpenStreetMap.CreateTileLayer("MYG-RideR/1.0");
-        osm.Opacity = 0.55;
-        Map.Map.BackColor = Color.FromArgb(255, 0x0D, 0x13, 0x1A); // MapBackground; shows through the dimmed tiles
-        Map.Map.Layers.Add(osm);
+        Map.Map.BackColor = MapStyles.Background; // MapBackground; shows through the dimmed tiles
+        Map.Map.Layers.Add(MapStyles.CreateBaseLayer());
 
         _routeLayer = new MemoryLayer { Name = "Route", Style = null };
         _positionLayer = new MemoryLayer { Name = "Position", Style = null };
@@ -58,14 +54,7 @@ public partial class MapPanel : ContentView
         var (x, y) = SphericalMercator.FromLonLat(lon, lat);
         var point = new MPoint(x, y);
 
-        var feature = new PointFeature(point);
-        feature.Styles.Add(new SymbolStyle
-        {
-            SymbolType = SymbolType.Ellipse,
-            SymbolScale = 10 / 32.0, // ~10px
-            Fill = new Brush(Color.FromArgb(255, 0, 191, 255)), // NeonBlue #00BFFF
-            Outline = new Pen(Color.White, 2)
-        });
+        var feature = MapStyles.CreateDot(lat, lon, MapStyles.NeonBlue);
         _positionLayer.Features = [feature];
         _positionLayer.DataHasChanged();
 
@@ -82,27 +71,8 @@ public partial class MapPanel : ContentView
 
     public void SetRoute(IReadOnlyList<(double Lat, double Lon)> points)
     {
-        if (points.Count < 2)
-        {
-            _routeLayer.Features = [];
-            _routeLayer.DataHasChanged();
-            return;
-        }
-
-        var coordinates = points
-            .Select(p =>
-            {
-                var (x, y) = SphericalMercator.FromLonLat(p.Lon, p.Lat);
-                return new Coordinate(x, y);
-            })
-            .ToArray();
-
-        var feature = new GeometryFeature(new LineString(coordinates));
-        feature.Styles.Add(new VectorStyle
-        {
-            Line = new Pen(Color.FromArgb(255, 255, 138, 0), 4) // #FF8A00
-        });
-        _routeLayer.Features = [feature];
+        var route = MapStyles.CreateRoute(points);
+        _routeLayer.Features = route is null ? [] : [route];
         _routeLayer.DataHasChanged();
     }
 

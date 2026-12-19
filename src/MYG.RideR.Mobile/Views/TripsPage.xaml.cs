@@ -22,4 +22,19 @@ public partial class TripsPage : ContentPage
             System.Diagnostics.Debug.WriteLine(ex);
         }
     }
+
+    private async void OnTripTapped(object? sender, TappedEventArgs e)
+    {
+        if ((sender as BindableObject)?.BindingContext is not TripListItem item)
+            return;
+
+        try
+        {
+            await Shell.Current.GoToAsync($"tripdetail?id={item.Id}");
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex);
+        }
+    }
 }

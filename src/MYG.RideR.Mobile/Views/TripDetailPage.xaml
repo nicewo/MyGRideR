@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="MYG.RideR.Mobile.Views.TripDetailPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:mapsui="clr-namespace:Mapsui.UI.Maui;assembly=Mapsui.UI.Maui"
+    xmlns:vm="clr-namespace:MYG.RideR.Mobile.ViewModels"
+    x:DataType="vm:TripDetailViewModel"
+    Title="Sürüş">
+    <ScrollView>
+        <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="{StaticResource SpaceMd}">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                <Button Text="‹" FontSize="22" Padding="12,0" BackgroundColor="Transparent" TextColor="{StaticResource NeonBlue}" Clicked="BackClicked" />
+                <Label Grid.Column="1" Style="{StaticResource PageTitleLabel}" Text="{Binding Title}" VerticalOptions="Center" />
+            </Grid>
+
+            <Grid HeightRequest="260">
+                <mapsui:MapControl x:Name="Map" BackgroundColor="{StaticResource MapBackground}" />
+                <Label IsVisible="{Binding ShowNoRoute}"
+                       Text="Rota yok" Style="{StaticResource CaptionLabel}"
+                       HorizontalOptions="Center" VerticalOptions="Center" />
+                <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}" Color="{StaticResource NeonBlue}"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+            </Grid>
+
+            <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="8">
+                <Border Style="{StaticResource CardStyle}"><VerticalStackLayout>
+                    <Label Style="{StaticResource CaptionLabel}" Text="MESAFE" /><Label FontAttributes="Bold" Text="{Binding Distance}" />
+                </VerticalStackLayout></Border>
+                <Border Grid.Column="1" Style="{StaticResource CardStyle}"><VerticalStackLayout>
+                    <Label Style="{StaticResource CaptionLabel}" Text="SÜRE" /><Label FontAttributes="Bold" Text="{Binding Duration}" />
+                </VerticalStackLayout></Border>
+                <Border Grid.Column="2" Style="{StaticResource CardStyle}"><VerticalStackLayout>
+                    <Label Style="{StaticResource CaptionLabel}" Text="DURUŞ" /><Label FontAttributes="Bold" Text="{Binding Stopped}" />
+                </VerticalStackLayout></Border>
+                <Border Grid.Row="1" Style="{StaticResource CardStyle}"><VerticalStackLayout>
+                    <Label Style="{StaticResource CaptionLabel}" Text="ORT. HIZ" /><Label FontAttributes="Bold" Text="{Binding AverageSpeed}" />
+                </VerticalStackLayout></Border>
+                <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource CardStyle}"><VerticalStackLayout>
+                    <Label Style="{StaticResource CaptionLabel}" Text="MAKS. HIZ" /><Label FontAttributes="Bold" Text="{Binding MaximumSpeed}" />
+                </VerticalStackLayout></Border>
+                <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource CardStyle}"><VerticalStackLayout>
+                    <Label Style="{StaticResource CaptionLabel}" Text="İRTİFA FARKI" /><Label FontAttributes="Bold" Text="{Binding AltitudeRange}" />
+                </VerticalStackLayout></Border>
+            </Grid>
+
+            <Label Style="{StaticResource CaptionLabel}" Text="HIZ / ZAMAN" />
+            <Border Style="{StaticResource CardStyle}">
+                <GraphicsView x:Name="SpeedChart" HeightRequest="150" />
+            </Border>
+            <Label Style="{StaticResource CaptionLabel}" Text="İRTİFA / MESAFE" />
+            <Border Style="{StaticResource CardStyle}">
+                <GraphicsView x:Name="AltitudeChart" HeightRequest="150" />
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
