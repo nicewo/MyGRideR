@@ -267,3 +267,4 @@ Sorun (cihaz ekranı): hız göstergesinin üstü (100–140) üst çubuğun alt
 - Kapsam dışı (canlı akış işinden): grafikler, harita rota+marker, uydu sayısı, vites, yakıt, canlı pil.
 - Sonraki aday (henüz görev değil): "hareket halinde ortalama hız" (duruşlar hariç); `MapPanel` konumu `ILiveLocationFeed`'den alsın ve rota çizgisi göstersin.
 - Ajan görevleri kendi başına anlaşılır yazılır: dosya yolları, istenen sonuç, kapsam sınırı.
+- GPS (Ara. 2026): MAUI `Geolocation` dinleyicisi Android'de `minUpdateDistance=50 m` ile kayıt oluyordu (adb dumpsys location). Android'de artık `AndroidLocationService` (LocationManager GPS, 1 sn, 0 m) kullanılıyor.
