@@ -11,6 +11,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 {
     private readonly ICrashLog _crashLog;
     private readonly IErrorReporter _errorReporter;
+    private readonly IAppUpdater _appUpdater;
 
     [ObservableProperty]
     private string _crashLogStatus = CrashLogStatusText.From(null);
@@ -18,12 +19,22 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     private string _reportEmail = string.Empty;
 
-    public SettingsViewModel(ICrashLog crashLog, IErrorReporter errorReporter)
+    [ObservableProperty]
+    private string _updateStatus;
+
+    public SettingsViewModel(ICrashLog crashLog, IErrorReporter errorReporter, IAppUpdater appUpdater)
     {
         _crashLog = crashLog;
         _errorReporter = errorReporter;
+        _appUpdater = appUpdater;
         _reportEmail = errorReporter.ReportEmail;
+        _updateStatus = appUpdater.StatusText;
+        appUpdater.StatusChanged += (_, _) =>
+            MainThread.BeginInvokeOnMainThread(() => UpdateStatus = _appUpdater.StatusText);
     }
+
+    [RelayCommand]
+    private Task CheckUpdateAsync() => _appUpdater.CheckAsync(userInitiated: true);
 
     private const string VehicleModeKey = "vehicle_mode";
 

@@ -3,7 +3,19 @@ name: CI
 on:
   push:
     branches: [main]
+    # Sadece doküman/görsel/ajan dosyası değişen push'lar yeni APK yayınlamasın (telefonda boşuna güncelleme olmasın).
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'assets/**'
+      - 'tasks/**'
+      - 'logs/**'
+      - '.claude/**'
+      - '.agents/**'
+      - '.github/copilot-instructions.md'
   pull_request:
+  # Elle yayın: Actions > CI > Run workflow (main).
+  workflow_dispatch:
 
 jobs:
   test:
@@ -30,13 +42,15 @@ jobs:
 
   # main: imzalı APK -> GitHub Release "build-<run_number>". Uygulama içi güncelleyici bunu okur.
   release:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: windows-latest
     needs: test
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
@@ -73,4 +87,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $n = "${{ github.run_number }}"
-          gh release create "build-$n" myg-rider.apk --title "MYG RideR 1.0.$n" --notes "Otomatik build $n (${{ github.sha }})" --latest
+          # Notlar: önceki build-* etiketinden bu yana commit başlıkları.
+          $prev = git describe --tags --abbrev=0 --match "build-*" 2>$null
+          $log = if ($prev) { git log --no-merges --pretty="- %s" "$prev..HEAD" } else { git log --no-merges --pretty="- %s" -15 }
+          @("Otomatik build $n (${{ github.sha }})", "", "Değişiklikler:") + $log | Out-File notes.md -Encoding utf8
+          gh release create "build-$n" myg-rider.apk --title "MYG RideR 1.0.$n" --notes-file notes.md --latest

@@ -10,6 +10,8 @@
             <VerticalStackLayout Spacing="{StaticResource SpaceMd}" HorizontalOptions="Center">
                 <Image Source="mygrider_logo.png" WidthRequest="180" HeightRequest="180" Aspect="AspectFit" HorizontalOptions="Center" />
                 <Label Style="{StaticResource CaptionLabel}" Text="{Binding AppVersionText}" HorizontalOptions="Center" />
+                <Label Style="{StaticResource CaptionLabel}" Text="{Binding UpdateStatus}" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
+                <Button Command="{Binding CheckUpdateCommand}" Text="Güncellemeyi denetle" HorizontalOptions="Center" />
             </VerticalStackLayout>
         </Border>
         <Border Style="{StaticResource CardStyle}">

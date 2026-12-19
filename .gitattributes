@@ -1,0 +1,2 @@
+# Satır sonlarını depoda LF olarak normalize et (Windows çalışma kopyası CRLF kalabilir).
+* text=auto

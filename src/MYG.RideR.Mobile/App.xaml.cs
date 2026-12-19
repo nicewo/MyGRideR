@@ -32,13 +32,20 @@ public partial class App : Microsoft.Maui.Controls.Application
 	protected override void OnResume()
 	{
 		base.OnResume();
-		if (DateTimeOffset.UtcNow - _lastUpdateCheck >= UpdateCheckInterval)
+		// NeedsAttention: back from the "install unknown apps" screen, or an update is downloaded and waiting.
+		if (_appUpdater.NeedsAttention || DateTimeOffset.UtcNow - _lastUpdateCheck >= UpdateCheckInterval)
 			CheckForUpdate();
+	}
+
+	protected override void OnSleep()
+	{
+		base.OnSleep();
+		_appUpdater.OnAppBackgrounded();
 	}
 
 	private void CheckForUpdate()
 	{
 		_lastUpdateCheck = DateTimeOffset.UtcNow;
-		_ = _appUpdater.CheckAndInstallAsync();
+		_ = _appUpdater.CheckAsync();
 	}
 }
