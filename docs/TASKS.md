@@ -29,6 +29,15 @@ Durum: `bekliyor` / `sürüyor` / `bitti`. Görev bitip build+test geçince sorm
 | 17 | Toplam kilometre sayacı (tüm sürüşler) | bitti | kod-yazici + test-yazici | build 0 hata, 152 test geçti |
 | 18 | Araç modu (yaya/bisiklet/motor/araba) → gösterge ölçeği | bitti | kod-yazici + test-yazici | build ok, 157 test geçti |
 | 19 | Oto güncelleme: sessiz kurulum (PackageInstaller, Android 12+), arka planda kurma, izin dönüşü, Ayarlar'da denetle; CI doküman push'larında yayın yapmasın + release notu | bitti | claude | build/test aşağıda; cihazda doğrulanmadı (#1) |
+| 20 | Sürüş detay sayfası: rota haritada + özet + hız/irtifa grafiği | bekliyor | kod-yazici + test-yazici | - |
+| 21 | GPX 1.1 dışa aktarma + paylaş (tek sürüş ve tümü) | bekliyor | kod-yazici + test-yazici | - |
+| 22 | Sürüş listesi: tarih gruplu, silme, yeniden adlandırma, boş durum | bekliyor | kod-yazici + test-yazici | - |
+| 23 | İstatistikler: haftalık/aylık km, sürüş sayısı, süre, en hızlı/en uzun | bekliyor | kod-yazici + test-yazici | - |
+| 24 | Gösterge düzeni modeli: widget kataloğu, göster/gizle, sıra, boyut (S/M/L), Preferences'ta JSON | bekliyor | kod-yazici + test-yazici | - |
+| 25 | Gösterge düzenleme modu (uzun bas → düzenle, sürükle sırala, boyut, gizle) + yatay tam ekran | bekliyor | kod-yazici | - |
+| 26 | Adres arama (Nominatim) + rota (OSRM) haritada + kalan mesafe/süre | bekliyor | kod-yazici + test-yazici | - |
+| 27 | Rota takibi: sıradaki dönüş kartı, rotadan sapınca yeniden hesapla | bekliyor | kod-yazici + test-yazici | - |
+| 28 | Çevrimdışı harita karosu önbelleği (görülen bölge + rota koridoru) | bekliyor | kod-yazici | - |
 
 ## Görev detayları
 
@@ -199,6 +208,49 @@ Sorun (cihaz ekranı): hız göstergesinin üstü (100–140) üst çubuğun alt
 - `Application/Dashboard/VehicleMode.cs`: `enum VehicleMode { Walk, Bicycle, Motorcycle, Car }` + `MaxGaugeKmh(mode)`: 20 / 60 / 240 / 240.
 - Ayarlar'da 4 butonluk seçim; `Preferences` "vehicle_mode" (varsayılan Motorcycle). `SpeedGauge`'a `MaxValue` bindable property; ölçek ve etiketler bu değere göre çizilir (`GaugeDrawable`).
 - Test: `MaxGaugeKmh` değerleri.
+
+### Genel kural (20–28)
+- Her görev ayrı commit; `dotnet build src/MYG.RideR.Mobile -f net10.0-android -c Release` 0 hata + `dotnet test tests/MYG.RideR.UnitTests` yeşil olmadan push yok.
+- Saf mantık (GPX yazıcı, istatistik, düzen modeli, rota/sapma hesabı) `MYG.RideR.Application` içinde, MAUI'siz ve birim testli. MAUI tarafı ince kalır.
+- Push = otomatik yayın + telefonda sessiz güncelleme (bkz. docs/Release.md). Yarım özellik push'lanmaz; gerekirse ayarla gizlenir.
+- Sürüş kaydı (TripRecorder, foreground service) davranışı değişmez.
+
+### 20 — Sürüş detay sayfası
+- `TripsPage`'de satıra dokununca `TripDetailPage` (Shell route `tripdetail?id=`). `ITripRepository.GetAsync(id)` ile örnekleri yükle.
+- Üst: Mapsui haritası, rota çizgisi (mevcut `MapPanel`'deki çizgi kodunu yeniden kullan/ortaklaştır), başlangıç/bitiş işaretçisi, rotaya zoom.
+- Orta: özet kartları (`TripSummary`): mesafe, süre, duruş süresi, ort./maks hız, irtifa farkı.
+- Alt: hız-zaman ve irtifa-mesafe grafiği (`GraphicsView` + kendi `IDrawable`; yeni paket yok). Çok örnekte çizim için örnek seyreltme (Application'da, testli: ≤ 600 nokta, maks hız noktası korunur).
+- Kabul: 1 saatlik sürüş (~3600 örnek) açılışı < 1 sn hissi; örneksiz sürüşte çökmez, "rota yok" gösterir.
+
+### 21 — GPX dışa aktarma
+- `Application/Export/GpxWriter`: GPX 1.1, `<trk><name>` = sürüş adı/tarihi, `<trkseg>` her `LocationSample` için `<trkpt lat lon><ele><time>` (UTC, ISO 8601, InvariantCulture). Hız `<extensions>` içinde opsiyonel.
+- Detay sayfasında "GPX paylaş", listede "Tümünü dışa aktar" (tek dosyada çok `<trk>`). Dosya cache'e yazılır, `Share.RequestAsync`.
+- Test: nokta/ondalık ayırıcı (tr-TR kültüründe virgül çıkmamalı), boş sürüş, XML geçerliliği, saat dilimi.
+
+### 22 — Sürüş listesi
+- Tarihe göre grup (Bugün / Bu hafta / ay adı), satırda mesafe-süre-ort. hız. Kaydırarak veya uzun basarak sil (onaylı), yeniden adlandır (Trips tablosuna `Name` sütunu, migration testli). Boş durum metni.
+
+### 23 — İstatistikler
+- `Application/Trips/StatisticsCalculator`: başlıklardan (`ListHeadersAsync`) haftalık ve aylık km, sürüş sayısı, toplam süre, en uzun ve en hızlı sürüş. Son 8 hafta km bar grafiği (`GraphicsView`). Testli.
+
+### 24 — Gösterge düzeni modeli
+- Widget kataloğu: Hız göstergesi, Harita, Mesafe, Süre, Ort. hız, Maks hız, İrtifa, Yön/pusula, Saat, GPS doğruluğu, Toplam km. Her biri `Id`, `Visible`, `Order`, `Size` (Small/Medium/Large).
+- `DashboardLayout` (Application) JSON serileştirme, varsayılan düzen, bilinmeyen/eksik id'lere dayanıklı birleştirme (yeni widget eklenince eski kayıt bozulmasın). Preferences anahtarı `dashboard_layout_v1`. Testli.
+
+### 25 — Gösterge düzenleme modu
+- DashboardPage `DashboardLayout`'tan dinamik oluşturulur (sabit XAML yerine şablonlu `FlexLayout`/Grid). Uzun bas veya Ayarlar'dan "Göstergeyi düzenle": sürükle-bırak sıralama, boyut döngüsü, göz ikonu ile gizle, "Varsayılana dön".
+- Yatay mod: hız göstergesi + harita yan yana, tam ekran (durum/gezinme çubuğu gizli), ekran açık kalsın (`DeviceDisplay.KeepScreenOn` sadece dashboard açıkken).
+- Kabul: kayıt sürerken düzenleme açılıp kapanınca kayıt etkilenmez.
+
+### 26 — Adres arama + rota
+- `INavigationService` (Application) + `OsmNavigationService` (Infrastructure): Nominatim `/search` (User-Agent `MYG-RideR/1.0`, istek arası ≥ 1 sn, sonuç cache), OSRM `/route/v1/driving` (`overview=full&geometries=polyline6&steps=true`). Polyline6 çözücü Application'da, testli.
+- UI: haritada arama kutusu → sonuç listesi → "Rota" → çizgi + kalan mesafe/süre kartı. Kullanım politikası notu: public demo sunucuları ağır kullanım için değil; sunucu adresi Ayarlar'dan değiştirilebilir olsun.
+
+### 27 — Rota takibi
+- Konum akışından (`ILiveLocationFeed`) sıradaki manevra (OSRM steps), mesafe, ok ikonu; rotaya en yakın nokta hesabı (Application, testli). 50 m'den fazla ve 10 sn süren sapmada yeniden rota (en fazla 30 sn'de bir).
+
+### 28 — Çevrimdışı harita
+- Mapsui/BruTile karo önbelleği diske (`FileCache`, uygulama cache dizini, boyut sınırı 300 MB, en eski silinir). Rota çizilince koridor boyunca z12–16 karolarını arka planda önceden indir (Wi-Fi'de). OSM karo kullanım politikasına uygun hız sınırı.
 
 ### 3 — Küçük bilinen sorunlar
 - `DashboardViewModel`: `RecordButtonText` başlangıç değeri `"BAŞLA"` → `"BAŞLAT"`.
