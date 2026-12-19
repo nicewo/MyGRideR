@@ -7,7 +7,11 @@
     x:DataType="vm:TripsViewModel"
     Title="Trips">
     <Grid Padding="{StaticResource PagePadding}" RowDefinitions="Auto,*" RowSpacing="{StaticResource SpaceMd}">
-        <Label Style="{StaticResource PageTitleLabel}" Text="Trips" />
+        <Grid ColumnDefinitions="*,Auto">
+            <Label Style="{StaticResource PageTitleLabel}" Text="Trips" VerticalOptions="Center" />
+            <Button Grid.Column="1" Text="Tümünü dışa aktar" Command="{Binding ExportAllCommand}"
+                    BackgroundColor="Transparent" TextColor="{StaticResource NeonBlue}" Padding="8,0" />
+        </Grid>
         <CollectionView Grid.Row="1" ItemsSource="{Binding Trips}">
             <CollectionView.EmptyView>
                 <Label Style="{StaticResource CaptionLabel}" Text="No trips yet." />

@@ -1,6 +1,10 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using MYG.RideR.Application.Abstractions;
+using MYG.RideR.Application.Export;
 using MYG.RideR.Application.Trips;
+using MYG.RideR.Core.Domain;
+using MYG.RideR.Mobile.Services;
 
 namespace MYG.RideR.Mobile.ViewModels;
 
@@ -8,6 +12,7 @@ public sealed partial class TripDetailViewModel : ObservableObject
 {
     private readonly ITripRepository _repository;
     private readonly TimeProvider _timeProvider;
+    private Trip? _trip;
 
     [ObservableProperty] private string _title = "Sürüş";
     [ObservableProperty] private bool _isLoading = true;
@@ -35,7 +40,7 @@ public sealed partial class TripDetailViewModel : ObservableObject
         {
             var now = _timeProvider.GetUtcNow();
             // Load + compute off the UI thread: a 1 h ride is ~3600 samples.
-            var detail = await Task.Run<(MYG.RideR.Core.Domain.Trip Trip, TripDetail Detail)?>(async () =>
+            var detail = await Task.Run<(Trip Trip, TripDetail Detail)?>(async () =>
             {
                 var trip = await _repository.GetAsync(id).ConfigureAwait(false);
                 return trip is null ? null : (trip, TripDetail.From(trip, now));
@@ -48,6 +53,7 @@ public sealed partial class TripDetailViewModel : ObservableObject
             }
 
             var (trip, d) = detail.Value;
+            _trip = trip;
             Detail = d;
             var s = d.Summary;
             Title = trip.StartedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm");
@@ -64,6 +70,22 @@ public sealed partial class TripDetailViewModel : ObservableObject
         {
             IsLoading = false;
             ShowNoRoute = !HasRoute;
+        }
+    }
+
+    [RelayCommand]
+    private async Task ShareGpxAsync()
+    {
+        if (_trip is null)
+            return;
+
+        try
+        {
+            await GpxShare.ShareAsync([_trip], GpxWriter.FileName(_trip.StartedAt.ToLocalTime()), "GPX paylaş", _timeProvider);
+        }
+        catch (Exception ex)
+        {
+            await GpxShare.ShowErrorAsync(ex);
         }
     }
 

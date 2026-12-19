@@ -44,6 +44,10 @@
                 </VerticalStackLayout></Border>
             </Grid>
 
+            <Button Text="GPX paylaş" Command="{Binding ShareGpxCommand}" IsVisible="{Binding HasRoute}"
+                    BackgroundColor="Transparent" BorderColor="{StaticResource NeonBlue}" BorderWidth="1"
+                    TextColor="{StaticResource NeonBlue}" />
+
             <Label Style="{StaticResource CaptionLabel}" Text="HIZ / ZAMAN" />
             <Border Style="{StaticResource CardStyle}">
                 <GraphicsView x:Name="SpeedChart" HeightRequest="150" />
