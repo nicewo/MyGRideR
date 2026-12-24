@@ -17,9 +17,6 @@ public partial class BottomToolbar : ContentView
     private async void SettingsClicked(object? sender, EventArgs e) =>
         await Shell.Current.GoToAsync(nameof(SettingsPage));
 
-    private async void PhotoClicked(object? sender, EventArgs e) =>
-        await Shell.Current.CurrentPage.DisplayAlertAsync("Fotoğraf Ekle", "Bu özellik yakında eklenecek.", "Tamam");
-
     private async void AlertClicked(object? sender, EventArgs e)
     {
         _voiceAlerts = !_voiceAlerts;

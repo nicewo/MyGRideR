@@ -106,5 +106,5 @@ public partial class MapPanel : ContentView
     }
 
     private async void LayersClicked(object? sender, EventArgs e) =>
-        await Shell.Current.CurrentPage.DisplayAlertAsync("Katmanlar", "Harita: CARTO Dark (© OpenStreetMap contributors © CARTO). Ek katmanlar yakında.", "Tamam");
+        await Shell.Current.CurrentPage.DisplayAlertAsync("Katmanlar", "Harita: OpenStreetMap (© OpenStreetMap contributors).", "Tamam");
 }

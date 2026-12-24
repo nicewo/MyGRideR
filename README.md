@@ -18,15 +18,17 @@
 
 **MYG RideR** is a dark-themed motorcycle dashboard and ride-tracking app foundation built with .NET MAUI and C#. The solution is organized with Clean Architecture and MVVM to keep UI, application logic, and infrastructure concerns separate.
 
-> **Project status:** Early development. The dashboard uses real GPS, trips are persisted in SQLite, and the map is rendered with Mapsui. Background recording (screen off) is not yet implemented.
+> **Project status:** Early development. The dashboard uses real GPS, trips are persisted in SQLite, and the map is rendered with Mapsui. Screen-off recording uses an Android foreground service (`RecordingForegroundService`), but it is **not verified on a real ride (donanimda dogrulanmadi)**.
 
 ## Current scope
 
 - Dashboard, Trips, Statistics, and Settings pages
+- Trip detail page with route map, summary cards, and speed/altitude charts
+- GPX 1.1 export and share, for a single trip or for all trips
 - Reusable speed gauge, map panel, status bar, statistic cards, and bottom toolbar
 - Dark-first design tokens for colors, typography, and spacing
 - MVVM view models and dependency injection setup
-- Clock service and mock dashboard data provider
+- Clock service and live dashboard data feed from the platform GPS (`ILocationService`; Android uses the GPS provider directly)
 - Separate Core, Application, Infrastructure, Shared, and Mobile projects
 
 ## Technology

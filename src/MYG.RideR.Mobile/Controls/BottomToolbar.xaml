@@ -13,7 +13,7 @@
         StrokeShape="RoundRectangle 24"
         StrokeThickness="1">
 
-        <Grid ColumnDefinitions="*,*,1.3*,*,*">
+        <Grid ColumnDefinitions="*,*,*,*">
 
             <Button
                 BackgroundColor="Transparent"
@@ -25,14 +25,6 @@
 
             <Button
                 Grid.Column="1"
-                BackgroundColor="Transparent"
-                Clicked="PhotoClicked"
-                FontSize="11"
-                Text="Fotoğraf Ekle"
-                TextColor="White" />
-
-            <Button
-                Grid.Column="2"
                 BackgroundColor="{StaticResource Alert}"
                 Command="{Binding ToggleRecordingCommand}"
                 CornerRadius="32"
@@ -46,7 +38,7 @@
                 WidthRequest="64" />
 
             <Button
-                Grid.Column="3"
+                Grid.Column="2"
                 BackgroundColor="Transparent"
                 Clicked="AlertClicked"
                 FontSize="11"
@@ -54,7 +46,7 @@
                 TextColor="White" />
 
             <Button
-                Grid.Column="4"
+                Grid.Column="3"
                 BackgroundColor="Transparent"
                 Clicked="SettingsClicked"
                 FontSize="11"
