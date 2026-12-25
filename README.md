@@ -25,6 +25,7 @@
 - Dashboard, Trips, Statistics, and Settings pages
 - Trip detail page with route map, summary cards, and speed/altitude charts
 - GPX 1.1 export and share, for a single trip or for all trips
+- Spoken speed-limit alert (Turkish TTS, limit 30-200 km/h, off by default); it works only while the location feed is running and is **not verified on a device (donanimda dogrulanmadi)**
 - Reusable speed gauge, map panel, status bar, statistic cards, and bottom toolbar
 - Dark-first design tokens for colors, typography, and spacing
 - MVVM view models and dependency injection setup

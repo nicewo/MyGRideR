@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using MYG.RideR.Application.Dashboard;
 using MYG.RideR.Application.Diagnostics;
 using MYG.RideR.Mobile.Interfaces;
+using MYG.RideR.Mobile.Services;
 
 namespace MYG.RideR.Mobile.ViewModels;
 
@@ -12,6 +13,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly ICrashLog _crashLog;
     private readonly IErrorReporter _errorReporter;
     private readonly IAppUpdater _appUpdater;
+    private readonly SpeechService _speech;
 
     [ObservableProperty]
     private string _crashLogStatus = CrashLogStatusText.From(null);
@@ -22,8 +24,9 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     private string _updateStatus;
 
-    public SettingsViewModel(ICrashLog crashLog, IErrorReporter errorReporter, IAppUpdater appUpdater)
+    public SettingsViewModel(ICrashLog crashLog, IErrorReporter errorReporter, IAppUpdater appUpdater, SpeechService speech)
     {
+        _speech = speech;
         _crashLog = crashLog;
         _errorReporter = errorReporter;
         _appUpdater = appUpdater;
@@ -58,6 +61,38 @@ public sealed partial class SettingsViewModel : ObservableObject
     [RelayCommand]
     private void SetVehicleMode(string index) => VehicleModeIndex = int.Parse(index);
 
+    [ObservableProperty]
+    private bool _speedAlertEnabled = SpeedAlertSettings.Enabled;
+
+    [ObservableProperty]
+    private int _speedAlertLimitIndex = LimitIndex();
+
+    [ObservableProperty]
+    private string _speechTestStatus = string.Empty;
+
+    public IReadOnlyList<int> SpeedAlertLimits => SpeedAlertOptions.Limits;
+
+    private static int LimitIndex() =>
+        (SpeedAlertSettings.LimitKmh - SpeedAlertOptions.MinLimitKmh) / SpeedAlertOptions.StepKmh;
+
+    partial void OnSpeedAlertEnabledChanged(bool value) => SpeedAlertSettings.Enabled = value;
+
+    partial void OnSpeedAlertLimitIndexChanged(int value)
+    {
+        if (value >= 0 && value < SpeedAlertLimits.Count)
+            SpeedAlertSettings.LimitKmh = SpeedAlertLimits[value];
+    }
+
+    [RelayCommand]
+    private async Task TestSpeechAsync()
+    {
+        SpeechTestStatus = string.Empty;
+        // Örnek hız: sınırın bir adım üstü.
+        var text = SpeedAlertOptions.SpokenText(SpeedAlertSettings.LimitKmh + SpeedAlertOptions.StepKmh);
+        if (!await _speech.SpeakAsync(text))
+            SpeechTestStatus = "Ses motoru bulunamadı. Telefona bir metin okuma (TTS) motoru kurun.";
+    }
+
     partial void OnReportEmailChanged(string value) => _errorReporter.ReportEmail = value;
 
     [RelayCommand]
@@ -74,6 +109,8 @@ public sealed partial class SettingsViewModel : ObservableObject
     [RelayCommand]
     public async Task LoadAsync()
     {
+        SpeedAlertEnabled = SpeedAlertSettings.Enabled;
+        SpeedAlertLimitIndex = LimitIndex();
         var text = await _crashLog.ReadAsync();
         CrashLogStatus = CrashLogStatusText.From(text is null ? null : Encoding.UTF8.GetByteCount(text));
     }

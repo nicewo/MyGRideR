@@ -31,3 +31,12 @@ Sorun: `src/MYG.RideR.Mobile/Controls/BottomToolbar.xaml.cs` içindeki `AlertCli
 `dotnet build src/MYG.RideR.Mobile/MYG.RideR.Mobile.csproj -f net10.0-android -c Debug --nologo -v q`
 
 Android derlemesi birkaç dakika sürebilir; komuta uzun süre sınırı (10 dk) ver.
+
+
+## Result (2026-12-25 23:47, sonnet)
+Local build: dotnet ok
+
+STATUS: SUCCESS
+Files changed: README.md, src/MYG.RideR.Application/Dashboard/SpeedAlertMonitor.cs (yeni), src/MYG.RideR.Application/Dashboard/SpeedAlertOptions.cs (yeni), src/MYG.RideR.Mobile/Services/SpeedAlertSettings.cs (yeni), src/MYG.RideR.Mobile/Services/SpeechService.cs (yeni), src/MYG.RideR.Mobile/Services/SpeedAlertService.cs (yeni), src/MYG.RideR.Mobile/MauiProgram.cs, src/MYG.RideR.Mobile/Controls/BottomToolbar.xaml, src/MYG.RideR.Mobile/Controls/BottomToolbar.xaml.cs, src/MYG.RideR.Mobile/ViewModels/SettingsViewModel.cs, src/MYG.RideR.Mobile/Views/SettingsPage.xaml (kart sığsın diye ScrollView eklendi), src/MYG.RideR.Mobile/Platforms/Android/AndroidManifest.xml, tests/MYG.RideR.UnitTests/Dashboard/SpeedAlertMonitorTests.cs (yeni)
+Build/Test: `dotnet test tests/MYG.RideR.UnitTests --nologo -v q` 178/178 geçti; `dotnet build src/MYG.RideR.Mobile/MYG.RideR.Mobile.csproj -f net10.0-android -c Debug --nologo -v q` başarılı (0 hata, gösterilen 6 CA1416 uyarısı bu görevde değiştirilmeyen dosyalardan)
+Remaining: Cihazda doğrulanmadı (donanimda dogrulanmadi): TTS sesi, ekran kapalıyken uyarı, düğme ve Ayarlar arayüzü. Uyarıda okunan sayıyı anlık hız olarak yorumladım; "Sesi dene" örnek olarak sınır + 5 okur (varsayılan ayarda 95).

@@ -38,11 +38,11 @@
                 WidthRequest="64" />
 
             <Button
+                x:Name="AlertButton"
                 Grid.Column="2"
                 BackgroundColor="Transparent"
                 Clicked="AlertClicked"
                 FontSize="11"
-                Text="Sesli Uyarı"
                 TextColor="White" />
 
             <Button

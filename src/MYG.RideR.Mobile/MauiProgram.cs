@@ -42,7 +42,9 @@ public static class MauiProgram
             .AddTransient<SettingsPage>()
             .AddSingleton<ICrashLog, CrashLogService>()
             .AddSingleton<IErrorReporter, ErrorReportService>()
-            .AddSingleton<IClockService, ClockService>();
+            .AddSingleton<IClockService, ClockService>()
+            .AddSingleton<SpeechService>()
+            .AddSingleton<SpeedAlertService>();
 #if ANDROID
         // Direct GPS provider, no distance filter (MAUI Geolocation registers minUpdateDistance=50 m).
         builder.Services.AddSingleton<ILocationService, MYG.RideR.Mobile.Platforms.Android.Services.AndroidLocationService>();
@@ -70,6 +72,7 @@ public static class MauiProgram
 
         var app = builder.Build();
         app.Services.GetRequiredService<ICrashLog>().Install();
+        app.Services.GetRequiredService<SpeedAlertService>().Start();
         return app;
     }
 }
