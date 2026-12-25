@@ -28,3 +28,14 @@ Kaynak: `docs/TASKS.md` görev 27. T41 `tasks/done/` içinde değilse BLOCKED de
 `dotnet build src/MYG.RideR.Mobile/MYG.RideR.Mobile.csproj -f net10.0-android -c Debug --nologo -v q`
 
 Android derlemesi birkaç dakika sürebilir; komuta uzun süre sınırı (10 dk) ver.
+
+
+## Result (2026-12-26 00:41, sonnet)
+Local build: dotnet ok
+
+STATUS: SUCCESS
+Files changed:
+- New: `src/MYG.RideR.Application/Navigation/RouteGuide.cs`, `RouteTracker.cs`, `TurnText.cs`, `src/MYG.RideR.Mobile/Services/RouteGuidanceService.cs`, `RouteVoiceSettings.cs`, `tests/MYG.RideR.UnitTests/Navigation/RouteGuideTests.cs`
+- Modified: `Navigation/NavigationModels.cs`, `Navigation/RoutePlanner.cs`, `OsmResponseParser.cs`, `MapPanel.xaml.cs`, `MauiProgram.cs`, `SpeechService.cs` (a second warning now waits up to 6 s instead of being dropped), `SettingsViewModel.cs`, `SettingsPage.xaml`, `DashboardPage.xaml` and `.xaml.cs`, `OsmNavigationServiceTests.cs`, `docs/TASKS.md`
+Build/Test: `dotnet test tests/MYG.RideR.UnitTests --nologo -v q`: 323 passed, 0 failed. `dotnet build src/MYG.RideR.Mobile/MYG.RideR.Mobile.csproj -f net10.0-android -c Debug --nologo -v q`: succeeded, 0 errors, 6 CA1416 warnings in files this task did not change.
+Remaining: not tried on the phone (donanimda dogrulanmadi): turn card layout in portrait and landscape, arrow glyphs, voice timing, and rerouting on a real ride and without internet. Route following only runs while the GPS feed is open (dashboard visible or recording).

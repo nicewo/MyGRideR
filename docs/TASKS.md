@@ -36,7 +36,7 @@ Durum: `bekliyor` / `sürüyor` / `bitti`. Görev bitip build+test geçince sorm
 | 24 | Gösterge düzeni modeli: kart kataloğu, göster/gizle, sıra, boyut (S/M/L), Preferences'ta JSON (`dashboard_cards_v1`) | bitti | sonnet | birim testleri; cihazda doğrulanmadı |
 | 25 | Gösterge düzenleme: Ayarlar'da "Göstergeyi düzenle" listesi (sürükle-bırak yerine yukarı/aşağı, boyut, gizle, varsayılan) | bitti | sonnet | cihazda doğrulanmadı |
 | 26 | Adres arama (Nominatim) + rota (OSRM) haritada + toplam mesafe/tahmini süre (`tasks/T41-adres-rota.md`; kalan mesafe #27 ile) | bitti | sonnet | birim testleri; cihazda doğrulanmadı |
-| 27 | Rota takibi: sıradaki dönüş kartı, rotadan sapınca yeniden hesapla | bekliyor | kod-yazici + test-yazici | - |
+| 27 | Rota takibi: sıradaki dönüş kartı, sesli dönüş uyarısı, rotadan sapınca yeniden hesapla (`tasks/T42-rota-takip.md`) | bitti | sonnet | birim testleri; cihazda doğrulanmadı |
 | 28 | Harita karoları diskte saklanır (yalnız ekranda görülenler; toplu/önceden indirme yok, OSM kuralı). En az 7 gün, 300 MB sınırı, Ayarlar'da boyut + "Temizle" (`tasks/T40-harita-onbellek.md`) | bitti | sonnet | birim testleri + Android Debug build; cihazda doğrulanmadı |
 | 37 | Sürüşte ekran açık kalsın ("Ekranı açık tut" ayarı) + pil kısıtlaması bilgisi (`tasks/T37-ekran-acik-pil.md`) | bitti | claude | birim testi + Android Debug build; cihazda doğrulanmadı (#1) |
 

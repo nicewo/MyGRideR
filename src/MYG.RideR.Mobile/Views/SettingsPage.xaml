@@ -87,6 +87,10 @@
                         ItemsSource="{Binding SpeedAlertLimits}"
                         SelectedIndex="{Binding SpeedAlertLimitIndex}" />
                 </Grid>
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Style="{StaticResource CaptionLabel}" Text="Sesli dönüş uyarısı" VerticalOptions="Center" />
+                    <Switch Grid.Column="1" IsToggled="{Binding RouteVoiceEnabled}" />
+                </Grid>
                 <Button Command="{Binding TestSpeechCommand}" Text="Sesi dene" HorizontalOptions="Center" />
                 <Label Style="{StaticResource CaptionLabel}" Text="{Binding SpeechTestStatus}" HorizontalTextAlignment="Center" />
             </VerticalStackLayout>

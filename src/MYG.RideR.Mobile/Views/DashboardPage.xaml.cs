@@ -21,12 +21,15 @@ public partial class DashboardPage : ContentPage
     private IReadOnlyList<DashboardCard> _cards = DashboardCardSettings.Load();
 
     private readonly NavigationSession _navigation;
+    private readonly RouteGuide _guide;
     private bool _openingSearch;
 
-    public DashboardPage(DashboardViewModel viewModel, IErrorReporter errorReporter, NavigationSession navigation)
+    public DashboardPage(
+        DashboardViewModel viewModel, IErrorReporter errorReporter, NavigationSession navigation, RouteGuide guide)
     {
         InitializeComponent();
         _navigation = navigation;
+        _guide = guide;
         MapView.SearchRequested += MapView_SearchRequested;
         MapView.RouteCloseRequested += MapView_RouteCloseRequested;
         _viewModel = viewModel;
@@ -34,6 +37,7 @@ public partial class DashboardPage : ContentPage
         BindingContext = _viewModel;
         _portraitSafeArea = SafeAreaEdges;
         Body.SizeChanged += (_, _) => Dispatcher.Dispatch(UpdateLandscapeSizes);
+        TurnCard.SizeChanged += (_, _) => Dispatcher.Dispatch(UpdateLandscapeSizes);
         ApplyCards();
     }
 
@@ -62,11 +66,15 @@ public partial class DashboardPage : ContentPage
         ClockCard.Padding = CompassCard.Padding = landscape ? new Thickness(10, 2) : new Thickness(14, 10);
         DateLabel.IsVisible = CompassIcon.IsVisible = SatelliteCaption.IsVisible = !landscape;
 
+        Grid.SetColumn((BindableObject)TurnCard, landscape ? 1 : 0);
+        Grid.SetColumnSpan((BindableObject)TurnCard, landscape ? 1 : 2);
+
         if (landscape && Gauge.Parent == CardsGrid)
         {
             CardsGrid.Remove(Gauge);
             Grid.SetRow((BindableObject)Gauge, 0);
             Grid.SetColumnSpan((BindableObject)Gauge, 1);
+            Grid.SetRowSpan((BindableObject)Gauge, 2);
             Gauge.Margin = new Thickness(12, 0, 0, 0);
             Gauge.VerticalOptions = LayoutOptions.Center;
             Body.Add(Gauge, 0);
@@ -76,6 +84,7 @@ public partial class DashboardPage : ContentPage
             Body.Remove(Gauge);
             // Grid.Column sol sütun için 0'a ayarlanmıştı; ızgarada iki sütunu da kaplar.
             Grid.SetColumnSpan((BindableObject)Gauge, 2);
+            Grid.SetRowSpan((BindableObject)Gauge, 1);
             Gauge.Margin = new Thickness(0, 8, 0, 0);
             Gauge.VerticalOptions = LayoutOptions.Fill;
             CardsGrid.Add(Gauge);
@@ -178,14 +187,18 @@ public partial class DashboardPage : ContentPage
             return;
 
         Gauge.SetDiameter(DashboardLayout.LandscapeGaugeDiameter(Body.Width, Body.Height));
-        MapView.HeightRequest = DashboardLayout.LandscapeMapHeight(Body.Height, PortraitMapHeight());
+        // Dönüş kartı görünürken harita kalan yüksekliğe sığar.
+        var scrollHeight = Body.Height - (TurnCard.IsVisible ? TurnCard.Height + TurnCard.Margin.VerticalThickness : 0);
+        MapView.HeightRequest = DashboardLayout.LandscapeMapHeight(scrollHeight, PortraitMapHeight());
     }
 
     protected override async void OnAppearing()
     {
         base.OnAppearing();
         ReloadCards();
-        MapView.SetNavigation(_navigation.Route);
+        _guide.Changed -= Guide_Changed;
+        _guide.Changed += Guide_Changed;
+        ApplyGuidance();
         _viewModel.StartClock();
         _viewModel.PositionChanged -= ViewModel_PositionChanged;
         _viewModel.PositionChanged += ViewModel_PositionChanged;
@@ -224,6 +237,25 @@ public partial class DashboardPage : ContentPage
             MapView.ShowApproximate(location.Latitude, location.Longitude, location.AccuracyMeters);
     }
 
+    private void Guide_Changed() => MainThread.BeginInvokeOnMainThread(ApplyGuidance);
+
+    // Haritadaki rota (yeniden hesaplama, varış) ve dönüş kartı.
+    private void ApplyGuidance()
+    {
+        MapView.SetNavigation(_navigation.Route);
+
+        var card = _guide.Card;
+        TurnCard.IsVisible = card is not null;
+        if (card is null)
+            return;
+
+        TurnArrowLabel.Text = card.Arrow;
+        TurnInstructionLabel.Text = card.Instruction;
+        TurnStreetLabel.Text = card.Street;
+        TurnStreetLabel.IsVisible = card.Street.Length > 0;
+        TurnRemainingLabel.Text = card.Remaining;
+    }
+
     private async void MapView_SearchRequested(object? sender, EventArgs e)
     {
         if (_openingSearch)
@@ -249,7 +281,7 @@ public partial class DashboardPage : ContentPage
     private void MapView_RouteCloseRequested(object? sender, EventArgs e)
     {
         _navigation.Route = null;
-        MapView.SetNavigation(null);
+        ApplyGuidance();
     }
 
     private void WatchWindow(Window? window)
@@ -335,6 +367,7 @@ public partial class DashboardPage : ContentPage
         _appeared = false;
         _viewModel.PropertyChanged -= ViewModel_PropertyChanged;
         ApplyKeepScreenOn();
+        _guide.Changed -= Guide_Changed;
         _viewModel.StopClock();
         _viewModel.PositionChanged -= ViewModel_PositionChanged;
         _viewModel.ApproximateChanged -= ViewModel_ApproximateChanged;

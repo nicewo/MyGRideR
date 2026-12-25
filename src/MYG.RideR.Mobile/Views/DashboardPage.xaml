@@ -18,9 +18,48 @@
             GpsSummaryText="{Binding GpsSummaryText}" />
 
         <!--  Yatayda kadran sol sütuna taşınır; harita her zaman aynı yerde kalır.  -->
-        <Grid x:Name="Body" Grid.Row="1" ColumnDefinitions="Auto,*">
+        <Grid x:Name="Body" Grid.Row="1" ColumnDefinitions="Auto,*" RowDefinitions="Auto,*">
 
-        <ScrollView x:Name="Scroller" Grid.Column="1">
+        <!--  Dönüş kartı: kadranın üstünü örtmez; yatayda yalnız sağ sütundadır.  -->
+        <Border
+            x:Name="TurnCard"
+            Grid.ColumnSpan="2"
+            Margin="12,4"
+            Padding="12,4"
+            BackgroundColor="{StaticResource PanelBackground}"
+            IsVisible="False"
+            Stroke="{StaticResource PanelStroke}"
+            StrokeShape="RoundRectangle 14">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource SpaceSm}">
+                <Label
+                    x:Name="TurnArrowLabel"
+                    FontAttributes="Bold"
+                    FontSize="30"
+                    TextColor="{StaticResource NeonBlue}"
+                    VerticalOptions="Center" />
+                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                    <Label
+                        x:Name="TurnInstructionLabel"
+                        FontAttributes="Bold"
+                        FontSize="18"
+                        LineBreakMode="TailTruncation"
+                        MaxLines="1"
+                        TextColor="{StaticResource TextPrimary}" />
+                    <Label
+                        x:Name="TurnStreetLabel"
+                        LineBreakMode="TailTruncation"
+                        MaxLines="1"
+                        Style="{StaticResource CaptionLabel}" />
+                </VerticalStackLayout>
+                <Label
+                    x:Name="TurnRemainingLabel"
+                    Grid.Column="2"
+                    Style="{StaticResource CaptionLabel}"
+                    VerticalOptions="Center" />
+            </Grid>
+        </Border>
+
+        <ScrollView x:Name="Scroller" Grid.Row="1" Grid.Column="1">
             <!--  Kartların satır/sütunu koddan verilir (DashboardCards); denetimler yeniden oluşturulmaz.  -->
             <Grid
                 x:Name="CardsGrid"

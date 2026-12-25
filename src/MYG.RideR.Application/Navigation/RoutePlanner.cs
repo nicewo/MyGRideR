@@ -53,7 +53,10 @@ public sealed class RoutePlanner
         {
             var route = await _service.GetRouteAsync(origin.Location, destination.Location, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
-            _session.Route = new ActiveRoute(destination.Name, route, origin.IsApproximate);
+            _session.Route = new ActiveRoute(destination.Name, route, origin.IsApproximate)
+            {
+                Target = destination.Location
+            };
             return new RouteOutcome((string?)null);
         }
         catch (NavigationException ex)

@@ -153,7 +153,7 @@ public partial class MapPanel : ContentView
         RouteSummaryLabel.Text = RouteText.Summary(route);
         RouteDestinationLabel.Text = route.Destination;
 
-        if (feature?.Extent is { } extent)
+        if (!route.IsReroute && feature?.Extent is { } extent)
         {
             _follow = false;
             _programmatic = true;

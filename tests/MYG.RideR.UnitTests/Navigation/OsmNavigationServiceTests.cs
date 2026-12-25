@@ -18,6 +18,23 @@ public sealed class OsmNavigationServiceTests
         {"code":"Ok","routes":[{"geometry":"_izlhA~rlgdF_{geC~ywl@","distance":12345.6,"duration":754.2,"legs":[{"steps":[]}]}]}
         """;
 
+    [Fact]
+    public void Route_steps_become_manoeuvres()
+    {
+        const string json = """
+            {"code":"Ok","routes":[{"geometry":"_izlhA~rlgdF_{geC~ywl@","distance":100,"duration":10,"legs":[{"steps":[
+              {"name":"Atatürk Bulvarı","distance":80,"maneuver":{"type":"depart","location":[29.98,39.42]}},
+              {"name":"","distance":20,"maneuver":{"type":"roundabout","modifier":"right","exit":2,"location":[29.99,39.43]}},
+              {"distance":0,"maneuver":{"type":"arrive"}}]}]}]}
+            """;
+
+        var maneuvers = OsmResponseParser.ParseRoute(json).Maneuvers;
+
+        Assert.Equal(2, maneuvers.Count);
+        Assert.Equal("Atatürk Bulvarı", maneuvers[0].Street);
+        Assert.Equal(new RouteManeuver(new GeoPoint(39.43, 29.99), "roundabout", "right", "", 20, 2), maneuvers[1]);
+    }
+
     private static readonly GeoPoint From = new(39.42, 29.98);
     private static readonly GeoPoint To = new(39.5, 30.01);
 

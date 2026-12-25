@@ -155,6 +155,11 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     private string _speechTestStatus = string.Empty;
 
+    [ObservableProperty]
+    private bool _routeVoiceEnabled = RouteVoiceSettings.Enabled;
+
+    partial void OnRouteVoiceEnabledChanged(bool value) => RouteVoiceSettings.Enabled = value;
+
     public IReadOnlyList<int> SpeedAlertLimits => SpeedAlertOptions.Limits;
 
     private static int LimitIndex() =>
@@ -195,6 +200,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     public async Task LoadAsync()
     {
         SpeedAlertEnabled = SpeedAlertSettings.Enabled;
+        RouteVoiceEnabled = RouteVoiceSettings.Enabled;
         SpeedAlertLimitIndex = LimitIndex();
         KeepScreenOnIndex = (int)KeepScreenOnSettings.Mode;
         RefreshBatteryStatus();

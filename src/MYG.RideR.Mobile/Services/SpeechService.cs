@@ -4,12 +4,17 @@ namespace MYG.RideR.Mobile.Services;
 public sealed class SpeechService
 {
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(15);
-    private int _speaking;
+    // Bundan uzun bekleyen uyarı bayatlar ve atlanır.
+    private static readonly TimeSpan MaxWait = TimeSpan.FromSeconds(6);
+    private readonly SemaphoreSlim _speaking = new(1, 1);
 
-    /// <returns>Ses motoru çalışmadıysa false. Zaten konuşuluyorsa metin atlanır ve true döner.</returns>
+    /// <returns>
+    /// Ses motoru çalışmadıysa false. Konuşma sürüyorsa bitmesi beklenir (hız ve dönüş uyarısı üst üste binmez);
+    /// uzun sürerse metin atlanır ve true döner.
+    /// </returns>
     public async Task<bool> SpeakAsync(string text)
     {
-        if (Interlocked.Exchange(ref _speaking, 1) == 1)
+        if (!await _speaking.WaitAsync(MaxWait))
             return true;
 
         try
@@ -29,7 +34,7 @@ public sealed class SpeechService
         }
         finally
         {
-            Interlocked.Exchange(ref _speaking, 0);
+            _speaking.Release();
         }
     }
 }

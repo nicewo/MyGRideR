@@ -44,6 +44,8 @@ public static class MauiProgram
                 () => NavigationSettings.Servers))
             .AddSingleton<NavigationSession>()
             .AddTransient<RoutePlanner>()
+            .AddSingleton<RouteGuide>()
+            .AddSingleton<RouteGuidanceService>()
             .AddTransient<RouteSearchViewModel>()
             .AddTransient<RouteSearchPage>();
 
@@ -108,6 +110,7 @@ public static class MauiProgram
         var app = builder.Build();
         app.Services.GetRequiredService<ICrashLog>().Install();
         app.Services.GetRequiredService<SpeedAlertService>().Start();
+        app.Services.GetRequiredService<RouteGuidanceService>().Start();
         return app;
     }
 }

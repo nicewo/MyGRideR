@@ -62,12 +62,50 @@ public static class OsmResponseParser
             return new NavigationRoute(
                 points,
                 route.GetProperty("distance").GetDouble(),
-                route.GetProperty("duration").GetDouble());
+                route.GetProperty("duration").GetDouble())
+            {
+                Maneuvers = ParseManeuvers(route)
+            };
         }
         catch (Exception ex) when (ex is JsonException or FormatException or KeyNotFoundException or InvalidOperationException)
         {
             throw new NavigationException(NavigationError.InvalidResponse, ex);
         }
+    }
+
+    // A step without a usable position is skipped: the route itself is still good.
+    private static IReadOnlyList<RouteManeuver> ParseManeuvers(JsonElement route)
+    {
+        var maneuvers = new List<RouteManeuver>();
+        if (!route.TryGetProperty("legs", out var legs))
+            return maneuvers;
+
+        foreach (var leg in legs.EnumerateArray())
+        {
+            if (!leg.TryGetProperty("steps", out var steps))
+                continue;
+
+            foreach (var step in steps.EnumerateArray())
+            {
+                if (!step.TryGetProperty("maneuver", out var maneuver)
+                    || Text(maneuver, "type") is not { } type
+                    || !maneuver.TryGetProperty("location", out var location)
+                    || location.GetArrayLength() != 2)
+                {
+                    continue;
+                }
+
+                maneuvers.Add(new RouteManeuver(
+                    new GeoPoint(location[1].GetDouble(), location[0].GetDouble()),
+                    type,
+                    Text(maneuver, "modifier"),
+                    Text(step, "name") ?? string.Empty,
+                    step.TryGetProperty("distance", out var distance) ? distance.GetDouble() : 0,
+                    maneuver.TryGetProperty("exit", out var exit) ? exit.GetInt32() : null));
+            }
+        }
+
+        return maneuvers;
     }
 
     private static string? Text(JsonElement element, string property) =>
