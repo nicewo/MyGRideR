@@ -6,7 +6,8 @@ public sealed record TripHeader(
     DateTimeOffset? EndedAt,
     double DistanceKm,
     double MaximumSpeedKmh,
-    TimeSpan StoppedDuration)
+    TimeSpan StoppedDuration,
+    string? Name = null)
 {
     public TimeSpan Duration(DateTimeOffset now) => (EndedAt ?? now) - StartedAt;
 }

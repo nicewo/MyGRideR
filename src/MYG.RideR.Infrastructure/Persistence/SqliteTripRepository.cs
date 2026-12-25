@@ -14,7 +14,8 @@ public sealed class SqliteTripRepository : ITripRepository
             EndedAt TEXT NULL,
             DistanceM REAL NULL,
             MaxSpeedKmh REAL NULL,
-            StoppedSeconds REAL NULL
+            StoppedSeconds REAL NULL,
+            Name TEXT NULL
         );
         CREATE TABLE IF NOT EXISTS Samples (
             TripId TEXT NOT NULL REFERENCES Trips(Id) ON DELETE CASCADE,
@@ -46,6 +47,16 @@ public sealed class SqliteTripRepository : ITripRepository
         await using var connection = await OpenAsync(cancellationToken);
         await using var tx = (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
 
+        // Trip does not carry the user-given name; keep it across the delete + insert.
+        object name;
+        await using (var query = connection.CreateCommand())
+        {
+            query.Transaction = tx;
+            query.CommandText = "SELECT Name FROM Trips WHERE Id = $id";
+            query.Parameters.AddWithValue("$id", trip.Id.ToString());
+            name = await query.ExecuteScalarAsync(cancellationToken) ?? DBNull.Value;
+        }
+
         await using (var delete = connection.CreateCommand())
         {
             delete.Transaction = tx;
@@ -58,9 +69,10 @@ public sealed class SqliteTripRepository : ITripRepository
         {
             insert.Transaction = tx;
             insert.CommandText = """
-                INSERT INTO Trips (Id, StartedAt, EndedAt, DistanceM, MaxSpeedKmh, StoppedSeconds)
-                VALUES ($id, $start, $end, $dist, $max, $stopped)
+                INSERT INTO Trips (Id, StartedAt, EndedAt, DistanceM, MaxSpeedKmh, StoppedSeconds, Name)
+                VALUES ($id, $start, $end, $dist, $max, $stopped, $name)
                 """;
+            insert.Parameters.AddWithValue("$name", name);
             insert.Parameters.AddWithValue("$id", trip.Id.ToString());
             insert.Parameters.AddWithValue("$start", Format(trip.StartedAt));
             insert.Parameters.AddWithValue("$end", trip.EndedAt is { } e ? Format(e) : DBNull.Value);
@@ -89,12 +101,12 @@ public sealed class SqliteTripRepository : ITripRepository
     public async Task<IReadOnlyList<TripHeader>> ListHeadersAsync(CancellationToken cancellationToken = default)
     {
         await using var connection = await OpenAsync(cancellationToken);
-        var rows = new List<(Guid Id, DateTimeOffset Start, DateTimeOffset? End, double? Dist, double? Max, double? Stopped)>();
+        var rows = new List<(Guid Id, DateTimeOffset Start, DateTimeOffset? End, double? Dist, double? Max, double? Stopped, string? Name)>();
 
         await using (var cmd = connection.CreateCommand())
         {
             cmd.CommandText = """
-                SELECT Id, StartedAt, EndedAt, DistanceM, MaxSpeedKmh, StoppedSeconds
+                SELECT Id, StartedAt, EndedAt, DistanceM, MaxSpeedKmh, StoppedSeconds, Name
                 FROM Trips ORDER BY StartedAt DESC
                 """;
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
@@ -104,29 +116,66 @@ public sealed class SqliteTripRepository : ITripRepository
                 rows.Add((id, start, end,
                     reader.IsDBNull(3) ? null : reader.GetDouble(3),
                     reader.IsDBNull(4) ? null : reader.GetDouble(4),
-                    reader.IsDBNull(5) ? null : reader.GetDouble(5)));
+                    reader.IsDBNull(5) ? null : reader.GetDouble(5),
+                    reader.IsDBNull(6) ? null : reader.GetString(6)));
             }
         }
 
         var headers = new List<TripHeader>(rows.Count);
-        foreach (var (id, start, end, dist, max, stopped) in rows)
+        foreach (var (id, start, end, dist, max, stopped, name) in rows)
         {
             if (dist is { } d && max is { } m && stopped is { } s)
             {
-                headers.Add(new TripHeader(id, start, end, d / 1000, m, TimeSpan.FromSeconds(s)));
+                headers.Add(new TripHeader(id, start, end, d / 1000, m, TimeSpan.FromSeconds(s), name));
                 continue;
             }
 
             // Summary columns missing (legacy finished row, or unfinished trip): compute from samples.
             var trip = Trip.Restore(id, start, end, await ReadSamplesAsync(connection, id, cancellationToken));
             var summary = TripSummary.From(trip, end ?? DateTimeOffset.UtcNow);
-            headers.Add(new TripHeader(id, start, end, summary.DistanceKm, summary.MaximumSpeedKmh, summary.StoppedDuration));
+            headers.Add(new TripHeader(id, start, end, summary.DistanceKm, summary.MaximumSpeedKmh, summary.StoppedDuration, name));
 
             if (end is not null)
                 await WriteSummaryAsync(connection, id, summary, cancellationToken);
         }
 
         return headers;
+    }
+
+    public async Task<string?> GetNameAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        await using var connection = await OpenAsync(cancellationToken);
+        await using var cmd = connection.CreateCommand();
+        cmd.CommandText = "SELECT Name FROM Trips WHERE Id = $id";
+        cmd.Parameters.AddWithValue("$id", id.ToString());
+        return await cmd.ExecuteScalarAsync(cancellationToken) as string;
+    }
+
+    public async Task RenameAsync(Guid id, string? name, CancellationToken cancellationToken = default)
+    {
+        await using var connection = await OpenAsync(cancellationToken);
+        await using var cmd = connection.CreateCommand();
+        cmd.CommandText = "UPDATE Trips SET Name = $name WHERE Id = $id";
+        cmd.Parameters.AddWithValue("$id", id.ToString());
+        cmd.Parameters.AddWithValue("$name", (object?)TripNaming.Normalize(name) ?? DBNull.Value);
+        await cmd.ExecuteNonQueryAsync(cancellationToken);
+    }
+
+    public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        await using var connection = await OpenAsync(cancellationToken);
+        await using var tx = (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
+
+        foreach (var sql in new[] { "DELETE FROM Samples WHERE TripId = $id", "DELETE FROM Trips WHERE Id = $id" })
+        {
+            await using var cmd = connection.CreateCommand();
+            cmd.Transaction = tx;
+            cmd.CommandText = sql;
+            cmd.Parameters.AddWithValue("$id", id.ToString());
+            await cmd.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await tx.CommitAsync(cancellationToken);
     }
 
     private static async Task WriteSummaryAsync(SqliteConnection connection, Guid id, TripSummary summary, CancellationToken ct)
@@ -396,6 +445,13 @@ public sealed class SqliteTripRepository : ITripRepository
 
             await using var alter = connection.CreateCommand();
             alter.CommandText = $"ALTER TABLE Trips ADD COLUMN {column} REAL NULL";
+            await alter.ExecuteNonQueryAsync(ct);
+        }
+
+        if (!tripColumns.Contains("Name"))
+        {
+            await using var alter = connection.CreateCommand();
+            alter.CommandText = "ALTER TABLE Trips ADD COLUMN Name TEXT NULL";
             await alter.ExecuteNonQueryAsync(ct);
         }
     }

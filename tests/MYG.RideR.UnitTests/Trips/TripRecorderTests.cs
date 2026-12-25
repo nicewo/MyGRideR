@@ -90,6 +90,15 @@ public sealed class TripRecorderTests
         public Task<IReadOnlyList<Trip>> ListAsync(CancellationToken cancellationToken = default)
             => Task.FromResult<IReadOnlyList<Trip>>(Saved);
 
+        public Task<string?> GetNameAsync(Guid id, CancellationToken cancellationToken = default)
+            => Task.FromResult<string?>(null);
+
+        public Task RenameAsync(Guid id, string? name, CancellationToken cancellationToken = default)
+            => Task.CompletedTask;
+
+        public Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
+            => Task.CompletedTask;
+
         public Task<IReadOnlyList<TripHeader>> ListHeadersAsync(CancellationToken cancellationToken = default)
             => Task.FromResult<IReadOnlyList<TripHeader>>([]);
     }

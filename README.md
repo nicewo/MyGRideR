@@ -25,6 +25,7 @@
 - Dashboard, Trips, Statistics, and Settings pages
 - Trip detail page with route map, summary cards, and speed/altitude charts
 - GPX 1.1 export and share, for a single trip or for all trips
+- Rename and delete saved trips from the trip list (not verified on a device, donanimda dogrulanmadi)
 - Spoken speed-limit alert (Turkish TTS, limit 30-200 km/h, off by default); it works only while the location feed is running and is **not verified on a device (donanimda dogrulanmadi)**
 - Reusable speed gauge, map panel, status bar, statistic cards, and bottom toolbar
 - Dark-first design tokens for colors, typography, and spacing
@@ -87,7 +88,7 @@ Platform builds may require platform-specific workloads, SDKs, signing configura
 
 Done: real GPS acquisition, map rendering, trip recording and persistence (SQLite), statistics derived from recorded trips, GPX 1.1 export/share, trip detail page, and an Android foreground service for recording with the screen off.
 
-Pending (see [docs/TASKS.md](docs/TASKS.md)): trip list grouping/delete/rename, weekly/monthly statistics, customizable dashboard widgets, address search and routing, turn-by-turn guidance, and offline map tiles. See [docs/Roadmap.md](docs/Roadmap.md) for the project roadmap.
+Pending (see [docs/TASKS.md](docs/TASKS.md)): trip list grouping, weekly/monthly statistics, customizable dashboard widgets, address search and routing, turn-by-turn guidance, and offline map tiles. See [docs/Roadmap.md](docs/Roadmap.md) for the project roadmap.
 
 ## Privacy note
 

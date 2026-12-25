@@ -15,6 +15,8 @@ public sealed partial class TripDetailViewModel : ObservableObject
     private Trip? _trip;
 
     [ObservableProperty] private string _title = "Sürüş";
+    [ObservableProperty] private string _dateLine = string.Empty;
+    [ObservableProperty] private bool _hasDateLine;
     [ObservableProperty] private bool _isLoading = true;
     [ObservableProperty] private bool _hasRoute;
     [ObservableProperty] private bool _showNoRoute;
@@ -40,10 +42,14 @@ public sealed partial class TripDetailViewModel : ObservableObject
         {
             var now = _timeProvider.GetUtcNow();
             // Load + compute off the UI thread: a 1 h ride is ~3600 samples.
-            var detail = await Task.Run<(Trip Trip, TripDetail Detail)?>(async () =>
+            var detail = await Task.Run<(Trip Trip, TripDetail Detail, string? Name)?>(async () =>
             {
                 var trip = await _repository.GetAsync(id).ConfigureAwait(false);
-                return trip is null ? null : (trip, TripDetail.From(trip, now));
+                if (trip is null)
+                    return null;
+
+                var name = await _repository.GetNameAsync(id).ConfigureAwait(false);
+                return (trip, TripDetail.From(trip, now), name);
             });
 
             if (detail is null)
@@ -52,11 +58,14 @@ public sealed partial class TripDetailViewModel : ObservableObject
                 return null;
             }
 
-            var (trip, d) = detail.Value;
+            var (trip, d, name) = detail.Value;
             _trip = trip;
             Detail = d;
             var s = d.Summary;
-            Title = trip.StartedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm");
+            var start = trip.StartedAt.ToLocalTime();
+            Title = TripNaming.Title(name, start);
+            DateLine = TripNaming.DateText(start);
+            HasDateLine = name is not null;
             HasRoute = d.HasRoute;
             Distance = $"{s.DistanceKm:0.0} km";
             Duration = Format(s.Duration);

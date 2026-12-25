@@ -22,6 +22,15 @@ public interface ITripRepository
 
     Task CompleteAsync(Guid tripId, DateTimeOffset endedAt, CancellationToken cancellationToken = default);
 
+    /// <summary>User-given name; null when the trip has none or does not exist.</summary>
+    Task<string?> GetNameAsync(Guid id, CancellationToken cancellationToken = default);
+
+    /// <summary>Stores the name trimmed and capped at <see cref="TripNaming.MaxLength"/>; empty clears it.</summary>
+    Task RenameAsync(Guid id, string? name, CancellationToken cancellationToken = default);
+
+    /// <summary>Deletes the trip and its samples in one transaction.</summary>
+    Task DeleteAsync(Guid id, CancellationToken cancellationToken = default);
+
     /// <summary>Trips with EndedAt IS NULL.</summary>
     Task<IReadOnlyList<Trip>> ListUnfinishedAsync(CancellationToken cancellationToken = default);
 }

@@ -12,6 +12,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<ILiveLocationFeed, LiveLocationFeed>();
         services.AddSingleton<ITripRecorder, TripRecorder>();
+        services.AddSingleton<TripDeleter>();
         return services;
     }
 }

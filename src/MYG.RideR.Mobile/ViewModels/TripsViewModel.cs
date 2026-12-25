@@ -12,13 +12,15 @@ public sealed partial class TripsViewModel : ObservableObject
 {
     private readonly ITripRepository _repository;
     private readonly TimeProvider _timeProvider;
+    private readonly TripDeleter _deleter;
 
     public string Title => "Sürüşler";
 
     public ObservableCollection<TripListItem> Trips { get; } = [];
 
-    public TripsViewModel(ITripRepository repository, TimeProvider timeProvider)
+    public TripsViewModel(ITripRepository repository, TimeProvider timeProvider, TripDeleter deleter)
     {
+        _deleter = deleter;
         _repository = repository;
         _timeProvider = timeProvider;
     }
@@ -32,11 +34,33 @@ public sealed partial class TripsViewModel : ObservableObject
         foreach (var h in headers)
         {
             var duration = h.Duration(now);
+            var start = h.StartedAt.ToLocalTime();
+            var stats = $"{h.DistanceKm:0.0} km · {(int)duration.TotalHours:00}:{duration.Minutes:00}:{duration.Seconds:00} · max {h.MaximumSpeedKmh:0} km/h";
             Trips.Add(new TripListItem(
                 h.Id,
-                h.StartedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm"),
-                $"{h.DistanceKm:0.0} km · {(int)duration.TotalHours:00}:{duration.Minutes:00}:{duration.Seconds:00} · max {h.MaximumSpeedKmh:0} km/h"));
+                TripNaming.Title(h.Name, start),
+                TripNaming.Details(h.Name, start, stats),
+                h.Name,
+                TripNaming.DeleteConfirmation(h.Name, start, h.DistanceKm)));
         }
+    }
+
+    public bool IsActive(Guid id) => _deleter.IsActive(id);
+
+    public async Task RenameAsync(Guid id, string? name)
+    {
+        await _repository.RenameAsync(id, name);
+        await LoadAsync();
+    }
+
+    /// <returns>False when the trip is still being recorded.</returns>
+    public async Task<bool> DeleteAsync(Guid id)
+    {
+        if (!await _deleter.TryDeleteAsync(id))
+            return false;
+
+        await LoadAsync();
+        return true;
     }
 
     [RelayCommand]
@@ -58,4 +82,4 @@ public sealed partial class TripsViewModel : ObservableObject
     }
 }
 
-public sealed record TripListItem(Guid Id, string Title, string Details);
+public sealed record TripListItem(Guid Id, string Title, string Details, string? Name, string DeleteConfirmation);

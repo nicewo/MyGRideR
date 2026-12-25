@@ -30,3 +30,12 @@ Kaynak: `docs/TASKS.md` görev 22 (yalnızca silme ve adlandırma; tarih gruplam
 `dotnet build src/MYG.RideR.Mobile/MYG.RideR.Mobile.csproj -f net10.0-android -c Debug --nologo -v q`
 
 Android derlemesi birkaç dakika sürebilir; komuta uzun süre sınırı (10 dk) ver.
+
+
+## Result (2026-12-25 23:50, sonnet)
+Local build: dotnet ok
+
+STATUS: SUCCESS
+Files changed: README.md, docs/TASKS.md, ITripRepository.cs, ApplicationServiceCollectionExtensions.cs, TripHeader.cs, TripNaming.cs (new), TripDeleter.cs (new), SqliteTripRepository.cs, TripsViewModel.cs, TripsPage.xaml, TripsPage.xaml.cs, TripDetailViewModel.cs, TripDetailPage.xaml, TripRecorderTests.cs, TripRecorderFeedTests.cs, SqliteTripRepositoryNameDeleteTests.cs (new), TripDeleterTests.cs (new), TripNamingTests.cs (new)
+Build/Test: not run (both Verify commands needed approval and were not permitted)
+Remaining: Build and tests still need to run. Rename, delete and the "⋯" menu are not verified on a device (cihazda doğrulanmadı, donanimda dogrulanmadi). Date grouping from görev 22 is still open (out of scope here).
