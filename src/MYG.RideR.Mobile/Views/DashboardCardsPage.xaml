@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="MYG.RideR.Mobile.Views.DashboardCardsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:viewModels="clr-namespace:MYG.RideR.Mobile.ViewModels"
+    x:DataType="viewModels:DashboardCardsViewModel"
+    Title="Göstergeyi düzenle">
+    <ScrollView>
+        <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="{StaticResource SpaceSm}">
+            <Label Style="{StaticResource CaptionLabel}" Text="Hız kadranı her zaman görünür." />
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Rows}" Spacing="{StaticResource SpaceSm}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="viewModels:DashboardCardRow">
+                        <Border Style="{StaticResource CardStyle}" Padding="{StaticResource SpaceSm}">
+                            <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="{StaticResource SpaceXs}">
+                                <Switch IsToggled="{Binding IsVisible}" VerticalOptions="Center" />
+                                <Label Grid.Column="1" Text="{Binding Title}" VerticalOptions="Center" />
+                                <Button Grid.Column="2" Command="{Binding MoveUpCommand}" Text="▲" />
+                                <Button Grid.Column="3" Command="{Binding MoveDownCommand}" Text="▼" />
+                                <Button Grid.Column="4" Command="{Binding CycleSizeCommand}" Text="{Binding SizeText}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+            <Button Command="{Binding ResetCommand}" Text="Varsayılana dön" HorizontalOptions="Center" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

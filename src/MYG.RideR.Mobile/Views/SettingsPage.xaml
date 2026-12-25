@@ -51,6 +51,9 @@
             </VerticalStackLayout>
         </Border>
         <Border Style="{StaticResource CardStyle}">
+            <Button Command="{Binding EditDashboardCommand}" Text="Göstergeyi düzenle" HorizontalOptions="Center" />
+        </Border>
+        <Border Style="{StaticResource CardStyle}">
             <VerticalStackLayout Spacing="{StaticResource SpaceMd}">
                 <Label Style="{StaticResource CaptionLabel}" Text="Ekranı açık tut" />
                 <Picker

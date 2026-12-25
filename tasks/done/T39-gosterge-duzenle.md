@@ -29,3 +29,19 @@ Kaynak: `docs/TASKS.md` görev 24 ve 25. Karar: sürükle-bırak yerine basit ve
 `dotnet build src/MYG.RideR.Mobile/MYG.RideR.Mobile.csproj -f net10.0-android -c Debug --nologo -v q`
 
 Android derlemesi birkaç dakika sürebilir; komuta uzun süre sınırı (10 dk) ver.
+
+
+## Result (2026-12-26 00:27, sonnet)
+Local build: dotnet ok
+
+Göstergeye kart göster/gizle, sıralama ve S/M/L boyutu eklendi. Birim testleri geçti (269/269), Android Debug derlemesi 0 hata verdi. Telefonda denenmedi (cihazda doğrulanmadı).
+Görev metninin belirlemediği noktalarda verdiğim kararlar:
+- **Kadranın yeri:** dikeyde her zaman ilk kart satırının altında; varsayılan düzende bugünkü yeriyle aynı. Yatayda eskisi gibi sol sütunda.
+- **Boyutlar:** M bugünkü görünüm. L kartı tam genişlik yapar ve yazıyı büyütür, S yazıyı küçültür. Haritada boyut yüksekliği değiştirir (180/260/360). Harita, Kilometre sayacı ve İrtifa her zaman tam genişliktir.
+- **GPS doğruluğu:** bugün ayrı kart olarak görünmediği için varsayılan olarak gizli.
+- **Alttaki "Yön" yazısı:** İrtifa satırında kalıyor, Yön kartı gizlenince o da gizleniyor.
+Commit ve push yapmadım.
+STATUS: SUCCESS
+Files changed: `src/MYG.RideR.Application/Dashboard/DashboardCards.cs` (yeni), `src/MYG.RideR.Application/Dashboard/DashboardLayout.cs`, `src/MYG.RideR.Mobile/Services/DashboardCardSettings.cs` (yeni), `src/MYG.RideR.Mobile/ViewModels/DashboardCardsViewModel.cs` (yeni), `src/MYG.RideR.Mobile/ViewModels/SettingsViewModel.cs`, `src/MYG.RideR.Mobile/Views/DashboardCardsPage.xaml` ve `.xaml.cs` (yeni), `src/MYG.RideR.Mobile/Views/DashboardPage.xaml` ve `.xaml.cs`, `src/MYG.RideR.Mobile/Views/SettingsPage.xaml`, `src/MYG.RideR.Mobile/AppShell.xaml.cs`, `src/MYG.RideR.Mobile/MauiProgram.cs`, `tests/MYG.RideR.UnitTests/Dashboard/DashboardCardsTests.cs` (yeni), `docs/TASKS.md`
+Build/Test: `dotnet test tests/MYG.RideR.UnitTests --nologo -v q`: 269 geçti, 0 başarısız. `dotnet build src/MYG.RideR.Mobile/MYG.RideR.Mobile.csproj -f net10.0-android -c Debug --nologo -v q`: 0 hata, 6 CA1416 uyarısı (bu görevde dokunulmayan dosyalarda).
+Remaining: Cihazda doğrulanmadı: dikey ve yatayda taşma, düzenlemeden dönünce güncellenme, gizlenip geri açılan haritanın davranışı, kayıt sürerken düzenleme.

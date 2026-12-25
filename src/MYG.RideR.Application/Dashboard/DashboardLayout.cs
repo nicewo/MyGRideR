@@ -18,6 +18,6 @@ public static class DashboardLayout
     public static double LandscapeGaugeDiameter(double bodyWidth, double bodyHeight) =>
         Math.Max(0, Math.Floor(Math.Min(bodyHeight - 2 * GaugeMargin, bodyWidth * MaxGaugeWidthShare)));
 
-    public static double LandscapeMapHeight(double bodyHeight) =>
-        Math.Clamp(bodyHeight, MinLandscapeMapHeight, PortraitMapHeight);
+    public static double LandscapeMapHeight(double bodyHeight, double maxHeight = PortraitMapHeight) =>
+        Math.Clamp(bodyHeight, MinLandscapeMapHeight, maxHeight);
 }

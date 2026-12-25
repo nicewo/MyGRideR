@@ -21,70 +21,77 @@
         <Grid x:Name="Body" Grid.Row="1" ColumnDefinitions="Auto,*">
 
         <ScrollView x:Name="Scroller" Grid.Column="1">
-            <VerticalStackLayout x:Name="ContentStack" Padding="12,0" Spacing="10">
+            <!--  Kartların satır/sütunu koddan verilir (DashboardCards); denetimler yeniden oluşturulmaz.  -->
+            <Grid
+                x:Name="CardsGrid"
+                Padding="12,0"
+                ColumnDefinitions="*,*"
+                ColumnSpacing="10"
+                RowSpacing="10">
 
-                <!--  Saat + Pusula  -->
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                    <Border
-                        x:Name="ClockCard"
-                        Padding="14,10"
-                        BackgroundColor="{StaticResource PanelBackground}"
-                        Stroke="{StaticResource PanelStroke}"
-                        StrokeShape="RoundRectangle 14">
-                        <VerticalStackLayout>
+                <!--  Saat  -->
+                <Border
+                    x:Name="ClockCard"
+                    Padding="14,10"
+                    BackgroundColor="{StaticResource PanelBackground}"
+                    Stroke="{StaticResource PanelStroke}"
+                    StrokeShape="RoundRectangle 14">
+                    <VerticalStackLayout>
+                        <Label
+                            x:Name="ClockLabel"
+                            FontAttributes="Bold"
+                            FontSize="40"
+                            Text="{Binding ClockShort}"
+                            TextColor="White" />
+                        <Label
+                            x:Name="DateLabel"
+                            FontSize="12"
+                            Text="{Binding DateText}"
+                            TextColor="{StaticResource TextSecondary}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!--  Pusula  -->
+                <Border
+                    x:Name="CompassCard"
+                    Padding="14,10"
+                    BackgroundColor="{StaticResource PanelBackground}"
+                    Stroke="{StaticResource PanelStroke}"
+                    StrokeShape="RoundRectangle 14">
+                    <Grid ColumnDefinitions="*,*">
+                        <VerticalStackLayout VerticalOptions="Center">
                             <Label
-                                x:Name="ClockLabel"
+                                x:Name="CompassIcon"
+                                FontSize="20"
+                                Text="🧭"
+                                TextColor="{StaticResource Alert}" />
+                            <Label
+                                x:Name="CompassHeadingLabel"
                                 FontAttributes="Bold"
-                                FontSize="40"
-                                Text="{Binding ClockShort}"
+                                FontSize="14"
+                                Text="{Binding HeadingText}"
                                 TextColor="White" />
-                            <Label
-                                x:Name="DateLabel"
-                                FontSize="12"
-                                Text="{Binding DateText}"
-                                TextColor="{StaticResource TextSecondary}" />
                         </VerticalStackLayout>
-                    </Border>
-
-                    <Border
-                        x:Name="CompassCard"
-                        Grid.Column="1"
-                        Padding="14,10"
-                        BackgroundColor="{StaticResource PanelBackground}"
-                        Stroke="{StaticResource PanelStroke}"
-                        StrokeShape="RoundRectangle 14">
-                        <Grid ColumnDefinitions="*,*">
-                            <VerticalStackLayout VerticalOptions="Center">
-                                <Label
-                                    x:Name="CompassIcon"
-                                    FontSize="20"
-                                    Text="🧭"
-                                    TextColor="{StaticResource Alert}" />
-                                <Label
-                                    FontAttributes="Bold"
-                                    FontSize="14"
-                                    Text="{Binding HeadingText}"
-                                    TextColor="White" />
-                            </VerticalStackLayout>
-                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
-                                <Label
-                                    FontAttributes="Bold"
-                                    FontSize="20"
-                                    Text="{Binding SatelliteText}"
-                                    TextColor="{StaticResource Success}" />
-                                <Label
-                                    x:Name="SatelliteCaption"
-                                    FontSize="10"
-                                    Text="UYDU"
-                                    TextColor="{StaticResource NeonBlue}" />
-                            </VerticalStackLayout>
-                        </Grid>
-                    </Border>
-                </Grid>
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                            <Label
+                                x:Name="SatelliteLabel"
+                                FontAttributes="Bold"
+                                FontSize="20"
+                                Text="{Binding SatelliteText}"
+                                TextColor="{StaticResource Success}" />
+                            <Label
+                                x:Name="SatelliteCaption"
+                                FontSize="10"
+                                Text="UYDU"
+                                TextColor="{StaticResource NeonBlue}" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
 
                 <!--  Gösterge  -->
                 <controls:SpeedGauge
                     x:Name="Gauge"
+                    Grid.ColumnSpan="2"
                     Margin="0,8,0,0"
                     HeightRequest="340"
                     HorizontalOptions="Center"
@@ -92,58 +99,60 @@
                     SpeedKmh="{Binding SpeedKmh}"
                     WidthRequest="340" />
 
-                <!--  2x2 sürüş istatistiği  -->
-                <Grid
-                    ColumnDefinitions="*,*"
-                    ColumnSpacing="10"
-                    RowDefinitions="Auto,Auto"
-                    RowSpacing="10">
-                    <VerticalStackLayout>
-                        <Label
-                            FontAttributes="Bold"
-                            FontSize="28"
-                            Text="{Binding TripTime}"
-                            TextColor="{StaticResource TextPrimary}" />
-                        <Label Style="{StaticResource CaptionLabel}" Text="Süre" />
-                        <Label
-                            FontSize="11"
-                            Text="{Binding StopTime, StringFormat='Duruş {0}'}"
-                            TextColor="{StaticResource TextSecondary}" />
-                    </VerticalStackLayout>
-                    <VerticalStackLayout Grid.Column="1">
-                        <Label
-                            FontAttributes="Bold"
-                            FontSize="28"
-                            Text="{Binding DistanceKm, StringFormat='{0:F2} km'}"
-                            TextColor="{StaticResource TextPrimary}" />
-                        <Label Style="{StaticResource CaptionLabel}" Text="Mesafe" />
-                    </VerticalStackLayout>
-                    <VerticalStackLayout Grid.Row="1">
-                        <Label
-                            FontAttributes="Bold"
-                            FontSize="28"
-                            Text="{Binding AverageSpeedKmh, StringFormat='{0} km/h'}"
-                            TextColor="{StaticResource TextPrimary}" />
-                        <Label Style="{StaticResource CaptionLabel}" Text="Ort. hız" />
-                    </VerticalStackLayout>
-                    <VerticalStackLayout Grid.Row="1" Grid.Column="1">
-                        <Label
-                            FontAttributes="Bold"
-                            FontSize="28"
-                            Text="{Binding MaximumSpeedKmh, StringFormat='{0} km/h'}"
-                            TextColor="{StaticResource TextPrimary}" />
-                        <Label Style="{StaticResource CaptionLabel}" Text="Azami hız" />
-                    </VerticalStackLayout>
-                </Grid>
+                <VerticalStackLayout x:Name="DurationCard">
+                    <Label
+                        x:Name="DurationValue"
+                        FontAttributes="Bold"
+                        FontSize="28"
+                        Text="{Binding TripTime}"
+                        TextColor="{StaticResource TextPrimary}" />
+                    <Label Style="{StaticResource CaptionLabel}" Text="Süre" />
+                    <Label
+                        FontSize="11"
+                        Text="{Binding StopTime, StringFormat='Duruş {0}'}"
+                        TextColor="{StaticResource TextSecondary}" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout x:Name="DistanceCard">
+                    <Label
+                        x:Name="DistanceValue"
+                        FontAttributes="Bold"
+                        FontSize="28"
+                        Text="{Binding DistanceKm, StringFormat='{0:F2} km'}"
+                        TextColor="{StaticResource TextPrimary}" />
+                    <Label Style="{StaticResource CaptionLabel}" Text="Mesafe" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout x:Name="AverageSpeedCard">
+                    <Label
+                        x:Name="AverageSpeedValue"
+                        FontAttributes="Bold"
+                        FontSize="28"
+                        Text="{Binding AverageSpeedKmh, StringFormat='{0} km/h'}"
+                        TextColor="{StaticResource TextPrimary}" />
+                    <Label Style="{StaticResource CaptionLabel}" Text="Ort. hız" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout x:Name="MaximumSpeedCard">
+                    <Label
+                        x:Name="MaximumSpeedValue"
+                        FontAttributes="Bold"
+                        FontSize="28"
+                        Text="{Binding MaximumSpeedKmh, StringFormat='{0} km/h'}"
+                        TextColor="{StaticResource TextPrimary}" />
+                    <Label Style="{StaticResource CaptionLabel}" Text="Azami hız" />
+                </VerticalStackLayout>
 
                 <!--  Kilometre sayacı  -->
-                <HorizontalStackLayout Spacing="8">
+                <HorizontalStackLayout x:Name="OdometerCard" Spacing="8">
                     <Label
+                        x:Name="OdometerCaption"
                         FontSize="12"
                         Text="Kilometre sayacı"
                         TextColor="{StaticResource TextSecondary}"
                         VerticalOptions="Center" />
                     <Label
+                        x:Name="OdometerValue"
                         FontAttributes="Bold"
                         FontSize="14"
                         Text="{Binding OdometerText, StringFormat='{0} km'}"
@@ -151,18 +160,18 @@
                         VerticalOptions="Center" />
                 </HorizontalStackLayout>
 
-                
-
                 <!--  Harita  -->
                 <controls:MapPanel x:Name="MapView" HeightRequest="260" />
 
-                <!--  Rakım + yön  -->
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <!--  İrtifa; yön kartı görünürken sağda yön yazısı  -->
+                <Grid x:Name="AltitudeCard" ColumnDefinitions="*,*" ColumnSpacing="10">
                     <Label
+                        x:Name="AltitudeValue"
                         FontSize="14"
                         Text="{Binding AltitudeM, StringFormat='Rakım {0} m'}"
                         TextColor="{StaticResource TextSecondary}" />
                     <Label
+                        x:Name="AltitudeHeadingLabel"
                         Grid.Column="1"
                         FontSize="14"
                         HorizontalTextAlignment="End"
@@ -170,7 +179,17 @@
                         TextColor="{StaticResource TextSecondary}" />
                 </Grid>
 
-            </VerticalStackLayout>
+                <VerticalStackLayout x:Name="GpsAccuracyCard" IsVisible="False">
+                    <Label
+                        x:Name="GpsAccuracyValue"
+                        FontAttributes="Bold"
+                        FontSize="28"
+                        Text="{Binding AccuracyText}"
+                        TextColor="{StaticResource TextPrimary}" />
+                    <Label Style="{StaticResource CaptionLabel}" Text="GPS doğruluğu" />
+                </VerticalStackLayout>
+
+            </Grid>
         </ScrollView>
 
         </Grid>

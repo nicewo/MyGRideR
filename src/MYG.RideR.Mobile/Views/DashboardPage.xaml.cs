@@ -17,6 +17,7 @@ public partial class DashboardPage : ContentPage
     private Window? _window;
     private bool _appeared;
     private bool _windowStopped;
+    private IReadOnlyList<DashboardCard> _cards = DashboardCardSettings.Load();
 
     public DashboardPage(DashboardViewModel viewModel, IErrorReporter errorReporter)
     {
@@ -26,6 +27,7 @@ public partial class DashboardPage : ContentPage
         BindingContext = _viewModel;
         _portraitSafeArea = SafeAreaEdges;
         Body.SizeChanged += (_, _) => Dispatcher.Dispatch(UpdateLandscapeSizes);
+        ApplyCards();
     }
 
     protected override void OnSizeAllocated(double width, double height)
@@ -51,12 +53,13 @@ public partial class DashboardPage : ContentPage
         Toolbar.SetCompact(landscape);
 
         ClockCard.Padding = CompassCard.Padding = landscape ? new Thickness(10, 2) : new Thickness(14, 10);
-        ClockLabel.FontSize = landscape ? 22 : 40;
         DateLabel.IsVisible = CompassIcon.IsVisible = SatelliteCaption.IsVisible = !landscape;
 
-        if (landscape && Gauge.Parent == ContentStack)
+        if (landscape && Gauge.Parent == CardsGrid)
         {
-            ContentStack.Remove(Gauge);
+            CardsGrid.Remove(Gauge);
+            Grid.SetRow((BindableObject)Gauge, 0);
+            Grid.SetColumnSpan((BindableObject)Gauge, 1);
             Gauge.Margin = new Thickness(12, 0, 0, 0);
             Gauge.VerticalOptions = LayoutOptions.Center;
             Body.Add(Gauge, 0);
@@ -64,20 +67,102 @@ public partial class DashboardPage : ContentPage
         else if (!landscape && Gauge.Parent == Body)
         {
             Body.Remove(Gauge);
+            // Grid.Column sol sütun için 0'a ayarlanmıştı; ızgarada iki sütunu da kaplar.
+            Grid.SetColumnSpan((BindableObject)Gauge, 2);
             Gauge.Margin = new Thickness(0, 8, 0, 0);
             Gauge.VerticalOptions = LayoutOptions.Fill;
-            ContentStack.Insert(1, Gauge);
+            CardsGrid.Add(Gauge);
         }
 
+        ApplyCards();
+
         if (landscape)
-        {
             UpdateLandscapeSizes();
-        }
         else
-        {
             Gauge.SetDiameter(DashboardLayout.PortraitGaugeDiameter);
-            MapView.HeightRequest = DashboardLayout.PortraitMapHeight;
+    }
+
+    // Kartlar ızgarada yalnızca yer ve görünürlük değiştirir.
+    private void ApplyCards()
+    {
+        var arrangement = DashboardCards.Arrange(_cards, gaugeInline: !_isLandscape);
+
+        var rows = new RowDefinitionCollection();
+        for (var i = 0; i < arrangement.RowCount; i++)
+            rows.Add(new RowDefinition(GridLength.Auto));
+        CardsGrid.RowDefinitions = rows;
+
+        if (!_isLandscape)
+            Grid.SetRow((BindableObject)Gauge, arrangement.GaugeRow);
+
+        foreach (var card in _cards)
+        {
+            var view = CardView(card.Id);
+            var placement = arrangement.Cards.FirstOrDefault(p => p.Card.Id == card.Id);
+            Grid.SetRow((BindableObject)view, placement?.Row ?? 0);
+            Grid.SetColumn((BindableObject)view, placement?.Column ?? 0);
+            Grid.SetColumnSpan((BindableObject)view, placement?.ColumnSpan ?? 1);
+            view.IsVisible = card.Visible;
         }
+
+        AltitudeHeadingLabel.IsVisible = _cards.Any(c => c.Id == DashboardCards.Heading && c.Visible);
+        ApplyCardSizes();
+    }
+
+    private void ApplyCardSizes()
+    {
+        ClockLabel.FontSize = (_isLandscape ? 22 : 40) * CardScale(DashboardCards.Clock);
+
+        var heading = CardScale(DashboardCards.Heading);
+        CompassIcon.FontSize = SatelliteLabel.FontSize = 20 * heading;
+        CompassHeadingLabel.FontSize = 14 * heading;
+
+        DurationValue.FontSize = 28 * CardScale(DashboardCards.Duration);
+        DistanceValue.FontSize = 28 * CardScale(DashboardCards.Distance);
+        AverageSpeedValue.FontSize = 28 * CardScale(DashboardCards.AverageSpeed);
+        MaximumSpeedValue.FontSize = 28 * CardScale(DashboardCards.MaximumSpeed);
+        GpsAccuracyValue.FontSize = 28 * CardScale(DashboardCards.GpsAccuracy);
+
+        var odometer = CardScale(DashboardCards.Odometer);
+        OdometerCaption.FontSize = 12 * odometer;
+        OdometerValue.FontSize = 14 * odometer;
+
+        AltitudeValue.FontSize = AltitudeHeadingLabel.FontSize = 14 * CardScale(DashboardCards.Altitude);
+
+        if (!_isLandscape)
+            MapView.HeightRequest = PortraitMapHeight();
+    }
+
+    private double CardScale(string id) => DashboardCards.FontScale(_cards.First(c => c.Id == id).Size);
+
+    private double PortraitMapHeight() =>
+        DashboardCards.MapHeight(_cards.First(c => c.Id == DashboardCards.Map).Size);
+
+    private View CardView(string id) => id switch
+    {
+        DashboardCards.Clock => ClockCard,
+        DashboardCards.Heading => CompassCard,
+        DashboardCards.Duration => DurationCard,
+        DashboardCards.Distance => DistanceCard,
+        DashboardCards.AverageSpeed => AverageSpeedCard,
+        DashboardCards.MaximumSpeed => MaximumSpeedCard,
+        DashboardCards.Odometer => OdometerCard,
+        DashboardCards.Map => MapView,
+        DashboardCards.Altitude => AltitudeCard,
+        DashboardCards.GpsAccuracy => GpsAccuracyCard,
+        _ => throw new ArgumentOutOfRangeException(nameof(id), id, null)
+    };
+
+    // Düzenleme sayfasından dönüşte yeni düzen uygulanır.
+    private void ReloadCards()
+    {
+        var cards = DashboardCardSettings.Load();
+        if (cards.SequenceEqual(_cards))
+            return;
+
+        _cards = cards;
+        ApplyCards();
+        UpdateLandscapeSizes();
     }
 
     private void UpdateLandscapeSizes()
@@ -86,12 +171,13 @@ public partial class DashboardPage : ContentPage
             return;
 
         Gauge.SetDiameter(DashboardLayout.LandscapeGaugeDiameter(Body.Width, Body.Height));
-        MapView.HeightRequest = DashboardLayout.LandscapeMapHeight(Body.Height);
+        MapView.HeightRequest = DashboardLayout.LandscapeMapHeight(Body.Height, PortraitMapHeight());
     }
 
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        ReloadCards();
         _viewModel.StartClock();
         _viewModel.PositionChanged -= ViewModel_PositionChanged;
         _viewModel.PositionChanged += ViewModel_PositionChanged;

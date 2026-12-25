@@ -33,8 +33,8 @@ Durum: `bekliyor` / `sürüyor` / `bitti`. Görev bitip build+test geçince sorm
 | 21 | GPX 1.1 dışa aktarma + paylaş (tek sürüş ve tümü) | bitti | claude | build 0 hata (Android Release), 170 test geçti; paylaşma cihazda denenecek |
 | 22 | Sürüş listesi: tarih gruplu, silme, yeniden adlandırma, boş durum | bitti | kod-yazici + test-yazici | T33 (silme, ad verme) + T38 (tarih grupları, satırda ort. hız); build 0 hata (Android Debug), 255 test geçti; cihazda doğrulanmadı |
 | 23 | İstatistikler: haftalık/aylık km, sürüş sayısı, süre, en hızlı/en uzun | bitti | kod-yazici + test-yazici | build 0 hata (Android Debug), 255 test geçti; cihazda doğrulanmadı |
-| 24 | Gösterge düzeni modeli: widget kataloğu, göster/gizle, sıra, boyut (S/M/L), Preferences'ta JSON | bekliyor | kod-yazici + test-yazici | - |
-| 25 | Gösterge düzenleme modu (uzun bas → düzenle, sürükle sırala, boyut, gizle) + yatay tam ekran | bekliyor | kod-yazici | - |
+| 24 | Gösterge düzeni modeli: kart kataloğu, göster/gizle, sıra, boyut (S/M/L), Preferences'ta JSON (`dashboard_cards_v1`) | bitti | sonnet | birim testleri; cihazda doğrulanmadı |
+| 25 | Gösterge düzenleme: Ayarlar'da "Göstergeyi düzenle" listesi (sürükle-bırak yerine yukarı/aşağı, boyut, gizle, varsayılan) | bitti | sonnet | cihazda doğrulanmadı |
 | 26 | Adres arama (Nominatim) + rota (OSRM) haritada + kalan mesafe/süre | bekliyor | kod-yazici + test-yazici | - |
 | 27 | Rota takibi: sıradaki dönüş kartı, rotadan sapınca yeniden hesapla | bekliyor | kod-yazici + test-yazici | - |
 | 28 | Çevrimdışı harita karosu önbelleği (görülen bölge + rota koridoru) | bekliyor | kod-yazici | - |

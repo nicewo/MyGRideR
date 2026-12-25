@@ -39,6 +39,9 @@ public sealed partial class SettingsViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private Task EditDashboardAsync() => Shell.Current.GoToAsync(nameof(Views.DashboardCardsPage));
+
+    [RelayCommand]
     private Task CheckUpdateAsync() => _appUpdater.CheckAsync(userInitiated: true);
 
     private readonly IBatteryOptimization _battery;

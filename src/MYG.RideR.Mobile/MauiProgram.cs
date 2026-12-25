@@ -35,6 +35,8 @@ public static class MauiProgram
             .AddTransient<TripDetailViewModel>()
             .AddTransient<StatisticsViewModel>()
             .AddTransient<SettingsViewModel>()
+            .AddTransient<DashboardCardsViewModel>()
+            .AddTransient<DashboardCardsPage>()
             .AddTransient<DashboardPage>()
             .AddTransient<TripsPage>()
             .AddTransient<TripDetailPage>()
