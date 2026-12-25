@@ -24,6 +24,16 @@ public static class TripNaming
 
     public static string Title(string? name, DateTimeOffset localStart) => name ?? DateText(localStart);
 
+    public static string DurationText(TimeSpan duration) =>
+        $"{(int)duration.TotalHours:00}:{duration.Minutes:00}:{duration.Seconds:00}";
+
+    /// <summary>Distance, duration, average and maximum speed of a list row.</summary>
+    public static string Stats(double distanceKm, TimeSpan duration, double maximumSpeedKmh)
+    {
+        var average = duration.TotalHours > 0 ? distanceKm / duration.TotalHours : 0;
+        return $"{distanceKm:0.0} km · {DurationText(duration)} · ort {average:0} km/h · max {maximumSpeedKmh:0} km/h";
+    }
+
     /// <summary>A named trip shows its date in the details line instead of the title.</summary>
     public static string Details(string? name, DateTimeOffset localStart, string stats) =>
         name is null ? stats : $"{DateText(localStart)} · {stats}";

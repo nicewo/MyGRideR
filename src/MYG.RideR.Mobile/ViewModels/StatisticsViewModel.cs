@@ -13,19 +13,36 @@ public sealed partial class StatisticsViewModel : ObservableObject
     public string Title => "İstatistikler";
 
     [ObservableProperty]
-    public partial string TripCountText { get; private set; } = "0";
+    public partial bool IsEmpty { get; private set; }
 
     [ObservableProperty]
-    public partial string TotalDistanceText { get; private set; } = "0.0 km";
+    public partial bool HasData { get; private set; }
 
     [ObservableProperty]
-    public partial string TotalDurationText { get; private set; } = "00:00:00";
+    public partial PeriodItem? ThisWeek { get; private set; }
 
     [ObservableProperty]
-    public partial string AverageSpeedText { get; private set; } = "0 km/h";
+    public partial PeriodItem? ThisMonth { get; private set; }
 
     [ObservableProperty]
-    public partial string MaximumSpeedText { get; private set; } = "0 km/h";
+    public partial PeriodItem? Total { get; private set; }
+
+    [ObservableProperty]
+    public partial string TotalSpeedText { get; private set; } = "";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasLongest))]
+    public partial RecordItem? Longest { get; private set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasFastest))]
+    public partial RecordItem? Fastest { get; private set; }
+
+    public bool HasLongest => Longest is not null;
+
+    public bool HasFastest => Fastest is not null;
+
+    public IReadOnlyList<WeekDistance> Weeks { get; private set; } = [];
 
     public StatisticsViewModel(ITripRepository repository, TimeProvider timeProvider)
     {
@@ -36,11 +53,30 @@ public sealed partial class StatisticsViewModel : ObservableObject
     [RelayCommand]
     public async Task LoadAsync()
     {
-        var stats = TripStatistics.Aggregate(await _repository.ListHeadersAsync(), _timeProvider.GetUtcNow());
-        TripCountText = stats.TripCount.ToString();
-        TotalDistanceText = $"{stats.TotalDistanceKm:0.0} km";
-        TotalDurationText = $"{(int)stats.TotalDuration.TotalHours:00}:{stats.TotalDuration.Minutes:00}:{stats.TotalDuration.Seconds:00}";
-        AverageSpeedText = $"{stats.AverageSpeedKmh:0} km/h";
-        MaximumSpeedText = $"{stats.MaximumSpeedKmh:0} km/h";
+        var headers = await _repository.ListHeadersAsync();
+        var zone = _timeProvider.LocalTimeZone;
+        var report = StatisticsCalculator.Calculate(headers, _timeProvider.GetUtcNow(), zone);
+
+        ThisWeek = ToPeriod(report.ThisWeek);
+        ThisMonth = ToPeriod(report.ThisMonth);
+        Total = ToPeriod(report.Total);
+        TotalSpeedText = $"Genel ortalama {report.Total.AverageSpeedKmh:0} km/h · azami {report.Total.MaximumSpeedKmh:0} km/h";
+        Longest = ToRecord(report.Longest, h => $"{h.DistanceKm:0.0} km", zone);
+        Fastest = ToRecord(report.Fastest, h => $"{h.MaximumSpeedKmh:0} km/h", zone);
+        Weeks = report.Weeks;
+        IsEmpty = headers.Count == 0;
+        HasData = headers.Count > 0;
     }
+
+    private static PeriodItem ToPeriod(TripStatistics s) =>
+        new($"{s.TotalDistanceKm:0.0} km", $"{s.TripCount} sürüş", TripNaming.DurationText(s.TotalDuration));
+
+    private static RecordItem? ToRecord(TripHeader? header, Func<TripHeader, string> value, TimeZoneInfo zone) =>
+        header is null
+            ? null
+            : new RecordItem(header.Id, value(header), TripNaming.Title(header.Name, TimeZoneInfo.ConvertTime(header.StartedAt, zone)));
 }
+
+public sealed record PeriodItem(string Distance, string Count, string Duration);
+
+public sealed record RecordItem(Guid Id, string Value, string Trip);

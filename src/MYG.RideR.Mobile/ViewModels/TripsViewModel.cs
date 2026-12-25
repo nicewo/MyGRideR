@@ -16,7 +16,7 @@ public sealed partial class TripsViewModel : ObservableObject
 
     public string Title => "Sürüşler";
 
-    public ObservableCollection<TripListItem> Trips { get; } = [];
+    public ObservableCollection<TripListGroup> Groups { get; } = [];
 
     public TripsViewModel(ITripRepository repository, TimeProvider timeProvider, TripDeleter deleter)
     {
@@ -30,19 +30,22 @@ public sealed partial class TripsViewModel : ObservableObject
     {
         var headers = await _repository.ListHeadersAsync();
         var now = _timeProvider.GetUtcNow();
-        Trips.Clear();
-        foreach (var h in headers)
-        {
-            var duration = h.Duration(now);
-            var start = h.StartedAt.ToLocalTime();
-            var stats = $"{h.DistanceKm:0.0} km · {(int)duration.TotalHours:00}:{duration.Minutes:00}:{duration.Seconds:00} · max {h.MaximumSpeedKmh:0} km/h";
-            Trips.Add(new TripListItem(
-                h.Id,
-                TripNaming.Title(h.Name, start),
-                TripNaming.Details(h.Name, start, stats),
-                h.Name,
-                TripNaming.DeleteConfirmation(h.Name, start, h.DistanceKm)));
-        }
+        var zone = _timeProvider.LocalTimeZone;
+        Groups.Clear();
+        foreach (var group in TripGrouping.Group(headers, now, zone))
+            Groups.Add(new TripListGroup(group.Title, group.Trips.Select(h => ToItem(h, now, zone))));
+    }
+
+    private static TripListItem ToItem(TripHeader h, DateTimeOffset now, TimeZoneInfo zone)
+    {
+        var start = TimeZoneInfo.ConvertTime(h.StartedAt, zone);
+        var stats = TripNaming.Stats(h.DistanceKm, h.Duration(now), h.MaximumSpeedKmh);
+        return new TripListItem(
+            h.Id,
+            TripNaming.Title(h.Name, start),
+            TripNaming.Details(h.Name, start, stats),
+            h.Name,
+            TripNaming.DeleteConfirmation(h.Name, start, h.DistanceKm));
     }
 
     public bool IsActive(Guid id) => _deleter.IsActive(id);
@@ -83,3 +86,8 @@ public sealed partial class TripsViewModel : ObservableObject
 }
 
 public sealed record TripListItem(Guid Id, string Title, string Details, string? Name, string DeleteConfirmation);
+
+public sealed class TripListGroup(string title, IEnumerable<TripListItem> items) : List<TripListItem>(items)
+{
+    public string Title { get; } = title;
+}

@@ -3,9 +3,9 @@
 Opus planlar ve görevleri buraya yazar; ucuz ajanlar uygular; her görevden sonra build+test çalışır ve sonuç buraya işlenir.
 Durum: `bekliyor` / `sürüyor` / `bitti`. Görev bitip build+test geçince sormadan commit + push. Kilometre taşında `/cost`.
 
-**Kalan sıra:** 22 → 23 → 24 → 25 → 26 → 27 → 28. Referans: "Hız Göstergesi" uygulaması (Sayaç/Dijital/Harita sekmeleri, 4'lü istatistik, kilometre sayacı, koyu harita).
+**Kalan sıra:** 24 → 25 → 26 → 27 → 28. Referans: "Hız Göstergesi" uygulaması (Sayaç/Dijital/Harita sekmeleri, 4'lü istatistik, kilometre sayacı, koyu harita).
 
-**Bitenler:** 0–21 (1 hariç: cihaz doğrulaması, en sona ertelendi). Cihaz doğrulaması bekleyen işler "cihazda doğrulanmadı" olarak işaretli.
+**Bitenler:** 0–23 (1 hariç: cihaz doğrulaması, en sona ertelendi). Cihaz doğrulaması bekleyen işler "cihazda doğrulanmadı" olarak işaretli.
 
 | # | Görev | Durum | Ajan | Doğrulama |
 |---|---|---|---|---|
@@ -31,8 +31,8 @@ Durum: `bekliyor` / `sürüyor` / `bitti`. Görev bitip build+test geçince sorm
 | 19 | Oto güncelleme: sessiz kurulum (PackageInstaller, Android 12+), arka planda kurma, izin dönüşü, Ayarlar'da denetle; CI doküman push'larında yayın yapmasın + release notu | bitti | claude | build/test aşağıda; cihazda doğrulanmadı (#1) |
 | 20 | Sürüş detay sayfası: rota haritada + özet + hız/irtifa grafiği | bitti | claude | build 0 hata (Android Release), 162 test geçti; cihazda görsel kontrol bekliyor |
 | 21 | GPX 1.1 dışa aktarma + paylaş (tek sürüş ve tümü) | bitti | claude | build 0 hata (Android Release), 170 test geçti; paylaşma cihazda denenecek |
-| 22 | Sürüş listesi: tarih gruplu, silme, yeniden adlandırma, boş durum | bekliyor | kod-yazici + test-yazici | Kısmen (T33): silme ve yeniden adlandırma yapıldı, cihazda doğrulanmadı; tarih gruplama kaldı |
-| 23 | İstatistikler: haftalık/aylık km, sürüş sayısı, süre, en hızlı/en uzun | bekliyor | kod-yazici + test-yazici | - |
+| 22 | Sürüş listesi: tarih gruplu, silme, yeniden adlandırma, boş durum | bitti | kod-yazici + test-yazici | T33 (silme, ad verme) + T38 (tarih grupları, satırda ort. hız); build 0 hata (Android Debug), 255 test geçti; cihazda doğrulanmadı |
+| 23 | İstatistikler: haftalık/aylık km, sürüş sayısı, süre, en hızlı/en uzun | bitti | kod-yazici + test-yazici | build 0 hata (Android Debug), 255 test geçti; cihazda doğrulanmadı |
 | 24 | Gösterge düzeni modeli: widget kataloğu, göster/gizle, sıra, boyut (S/M/L), Preferences'ta JSON | bekliyor | kod-yazici + test-yazici | - |
 | 25 | Gösterge düzenleme modu (uzun bas → düzenle, sürükle sırala, boyut, gizle) + yatay tam ekran | bekliyor | kod-yazici | - |
 | 26 | Adres arama (Nominatim) + rota (OSRM) haritada + kalan mesafe/süre | bekliyor | kod-yazici + test-yazici | - |

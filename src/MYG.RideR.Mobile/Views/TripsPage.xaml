@@ -12,10 +12,15 @@
             <Button Grid.Column="1" Text="Tümünü dışa aktar" Command="{Binding ExportAllCommand}"
                     BackgroundColor="Transparent" TextColor="{StaticResource NeonBlue}" Padding="8,0" />
         </Grid>
-        <CollectionView Grid.Row="1" ItemsSource="{Binding Trips}">
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Groups}" IsGrouped="True">
             <CollectionView.EmptyView>
                 <Label Style="{StaticResource CaptionLabel}" Text="Henüz kayıtlı sürüş yok." />
             </CollectionView.EmptyView>
+            <CollectionView.GroupHeaderTemplate>
+                <DataTemplate x:DataType="vm:TripListGroup">
+                    <Label Style="{StaticResource WidgetTitleLabel}" Text="{Binding Title}" Padding="0,8" />
+                </DataTemplate>
+            </CollectionView.GroupHeaderTemplate>
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="vm:TripListItem">
                     <Border Style="{StaticResource CardStyle}" Margin="0,0,0,8">
@@ -25,7 +30,7 @@
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                             <VerticalStackLayout VerticalOptions="Center">
                                 <Label Text="{Binding Title}" />
-                                <Label Style="{StaticResource CaptionLabel}" Text="{Binding Details}" />
+                                <Label Style="{StaticResource CaptionLabel}" Text="{Binding Details}" LineBreakMode="WordWrap" />
                             </VerticalStackLayout>
                             <Button Grid.Column="1" Text="⋯" FontSize="22" Padding="12,0" VerticalOptions="Center"
                                     BackgroundColor="Transparent" TextColor="{StaticResource NeonBlue}"
