@@ -11,7 +11,7 @@ public partial class BottomToolbar : ContentView
         InitializeComponent();
     }
 
-    private async void RouteClicked(object? sender, EventArgs e) =>
+    private async void TripsClicked(object? sender, EventArgs e) =>
         await Shell.Current.GoToAsync(nameof(TripsPage));
 
     private async void SettingsClicked(object? sender, EventArgs e) =>

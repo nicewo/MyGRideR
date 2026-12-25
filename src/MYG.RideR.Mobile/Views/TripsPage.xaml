@@ -5,16 +5,16 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:vm="clr-namespace:MYG.RideR.Mobile.ViewModels"
     x:DataType="vm:TripsViewModel"
-    Title="Trips">
+    Title="Sürüşler">
     <Grid Padding="{StaticResource PagePadding}" RowDefinitions="Auto,*" RowSpacing="{StaticResource SpaceMd}">
         <Grid ColumnDefinitions="*,Auto">
-            <Label Style="{StaticResource PageTitleLabel}" Text="Trips" VerticalOptions="Center" />
+            <Label Style="{StaticResource PageTitleLabel}" Text="Sürüşler" VerticalOptions="Center" />
             <Button Grid.Column="1" Text="Tümünü dışa aktar" Command="{Binding ExportAllCommand}"
                     BackgroundColor="Transparent" TextColor="{StaticResource NeonBlue}" Padding="8,0" />
         </Grid>
         <CollectionView Grid.Row="1" ItemsSource="{Binding Trips}">
             <CollectionView.EmptyView>
-                <Label Style="{StaticResource CaptionLabel}" Text="No trips yet." />
+                <Label Style="{StaticResource CaptionLabel}" Text="Henüz kayıtlı sürüş yok." />
             </CollectionView.EmptyView>
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="vm:TripListItem">

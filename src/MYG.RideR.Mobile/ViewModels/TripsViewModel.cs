@@ -13,7 +13,7 @@ public sealed partial class TripsViewModel : ObservableObject
     private readonly ITripRepository _repository;
     private readonly TimeProvider _timeProvider;
 
-    public string Title => "Trips";
+    public string Title => "Sürüşler";
 
     public ObservableCollection<TripListItem> Trips { get; } = [];
 

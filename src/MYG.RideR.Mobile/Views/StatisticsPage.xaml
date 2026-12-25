@@ -5,16 +5,16 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:vm="clr-namespace:MYG.RideR.Mobile.ViewModels"
     x:DataType="vm:StatisticsViewModel"
-    Title="Statistics">
+    Title="İstatistikler">
     <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="{StaticResource SpaceMd}">
-        <Label Style="{StaticResource PageTitleLabel}" Text="Statistics" />
+        <Label Style="{StaticResource PageTitleLabel}" Text="İstatistikler" />
         <Border Style="{StaticResource CardStyle}">
             <VerticalStackLayout Spacing="6">
-                <Label Text="{Binding TripCountText, StringFormat='Trips: {0}'}" />
-                <Label Text="{Binding TotalDistanceText, StringFormat='Distance: {0}'}" />
-                <Label Text="{Binding TotalDurationText, StringFormat='Time: {0}'}" />
-                <Label Text="{Binding AverageSpeedText, StringFormat='Average: {0}'}" />
-                <Label Text="{Binding MaximumSpeedText, StringFormat='Max: {0}'}" />
+                <Label Text="{Binding TripCountText, StringFormat='Sürüş: {0}'}" />
+                <Label Text="{Binding TotalDistanceText, StringFormat='Mesafe: {0}'}" />
+                <Label Text="{Binding TotalDurationText, StringFormat='Süre: {0}'}" />
+                <Label Text="{Binding AverageSpeedText, StringFormat='Ortalama: {0}'}" />
+                <Label Text="{Binding MaximumSpeedText, StringFormat='Azami: {0}'}" />
             </VerticalStackLayout>
         </Border>
     </VerticalStackLayout>

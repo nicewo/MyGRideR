@@ -10,7 +10,7 @@ public sealed partial class StatisticsViewModel : ObservableObject
     private readonly ITripRepository _repository;
     private readonly TimeProvider _timeProvider;
 
-    public string Title => "Statistics";
+    public string Title => "İstatistikler";
 
     [ObservableProperty]
     public partial string TripCountText { get; private set; } = "0";

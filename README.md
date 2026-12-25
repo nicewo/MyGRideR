@@ -84,7 +84,9 @@ Platform builds may require platform-specific workloads, SDKs, signing configura
 
 ## Roadmap
 
-The next major steps are real GPS acquisition, map rendering, trip recording and persistence, statistics derived from actual trips, and export/share workflows. See [docs/Roadmap.md](docs/Roadmap.md) for the project roadmap.
+Done: real GPS acquisition, map rendering, trip recording and persistence (SQLite), statistics derived from recorded trips, GPX 1.1 export/share, trip detail page, and an Android foreground service for recording with the screen off.
+
+Pending (see [docs/TASKS.md](docs/TASKS.md)): trip list grouping/delete/rename, weekly/monthly statistics, customizable dashboard widgets, address search and routing, turn-by-turn guidance, and offline map tiles. See [docs/Roadmap.md](docs/Roadmap.md) for the project roadmap.
 
 ## Privacy note
 

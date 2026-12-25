@@ -3,9 +3,9 @@
 Opus planlar ve görevleri buraya yazar; ucuz ajanlar uygular; her görevden sonra build+test çalışır ve sonuç buraya işlenir.
 Durum: `bekliyor` / `sürüyor` / `bitti`. Görev bitip build+test geçince sormadan commit + push. Kilometre taşında `/cost`.
 
-**Uygulama sırası (yeni):** 14 → 15 → 16 → 17 → 18. Referans: "Hız Göstergesi" uygulaması (Sayaç/Dijital/Harita sekmeleri, 4'lü istatistik, kilometre sayacı, koyu harita).
+**Kalan sıra:** 22 → 23 → 24 → 25 → 26 → 27 → 28. Referans: "Hız Göstergesi" uygulaması (Sayaç/Dijital/Harita sekmeleri, 4'lü istatistik, kilometre sayacı, koyu harita).
 
-**Eski sıra:** 3 → 2 → 11 → 12 → 13 → 1 (cihaz, en sona ertelendi). 5–10 bitti.
+**Bitenler:** 0–21 (1 hariç: cihaz doğrulaması, en sona ertelendi). Cihaz doğrulaması bekleyen işler "cihazda doğrulanmadı" olarak işaretli.
 
 | # | Görev | Durum | Ajan | Doğrulama |
 |---|---|---|---|---|

@@ -17,10 +17,10 @@
 
             <Button
                 BackgroundColor="Transparent"
-                Clicked="RouteClicked"
+                Clicked="TripsClicked"
                 ContentLayout="Top,2"
                 FontSize="11"
-                Text="Rota"
+                Text="Sürüşler"
                 TextColor="White" />
 
             <Button
