@@ -1,6 +1,7 @@
 using MYG.RideR.Application.Abstractions;
 using MYG.RideR.Application.Dashboard;
 using MYG.RideR.Mobile.Interfaces;
+using MYG.RideR.Mobile.Services;
 using MYG.RideR.Mobile.ViewModels;
 
 namespace MYG.RideR.Mobile.Views;
@@ -14,6 +15,8 @@ public partial class DashboardPage : ContentPage
     private readonly SafeAreaEdges _portraitSafeArea;
     private bool _isLandscape;
     private Window? _window;
+    private bool _appeared;
+    private bool _windowStopped;
 
     public DashboardPage(DashboardViewModel viewModel, IErrorReporter errorReporter)
     {
@@ -98,6 +101,11 @@ public partial class DashboardPage : ContentPage
         WatchWindow(Window);
         _viewModel.SetForeground(true);
         StartRouteTimer();
+        _appeared = true;
+        _windowStopped = false;
+        _viewModel.PropertyChanged -= ViewModel_PropertyChanged;
+        _viewModel.PropertyChanged += ViewModel_PropertyChanged;
+        ApplyKeepScreenOn();
 
         try
         {
@@ -138,9 +146,44 @@ public partial class DashboardPage : ContentPage
         }
     }
 
-    private void Window_Stopped(object? sender, EventArgs e) => _viewModel.SetForeground(false);
+    private void Window_Stopped(object? sender, EventArgs e)
+    {
+        _windowStopped = true;
+        ApplyKeepScreenOn();
+        _viewModel.SetForeground(false);
+    }
 
-    private void Window_Resumed(object? sender, EventArgs e) => _viewModel.SetForeground(true);
+    private void Window_Resumed(object? sender, EventArgs e)
+    {
+        _windowStopped = false;
+        ApplyKeepScreenOn();
+        _viewModel.SetForeground(true);
+    }
+
+    private void ViewModel_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(DashboardViewModel.IsRideInProgress))
+            ApplyKeepScreenOn();
+    }
+
+    // Yalnızca ekranın kendiliğinden kararmasını engeller; güç tuşu yine çalışır.
+    private void ApplyKeepScreenOn()
+    {
+        var keepOn = KeepScreenOnPolicy.ShouldKeepOn(
+            KeepScreenOnSettings.Mode, _viewModel.IsRideInProgress, _appeared && !_windowStopped);
+
+        MainThread.BeginInvokeOnMainThread(() =>
+        {
+            try
+            {
+                DeviceDisplay.Current.KeepScreenOn = keepOn;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"KeepScreenOn failed: {ex}");
+            }
+        });
+    }
 
     private void StartRouteTimer()
     {
@@ -167,6 +210,9 @@ public partial class DashboardPage : ContentPage
 
     protected override async void OnDisappearing()
     {
+        _appeared = false;
+        _viewModel.PropertyChanged -= ViewModel_PropertyChanged;
+        ApplyKeepScreenOn();
         _viewModel.StopClock();
         _viewModel.PositionChanged -= ViewModel_PositionChanged;
         _viewModel.ApproximateChanged -= ViewModel_ApproximateChanged;

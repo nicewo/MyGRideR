@@ -38,6 +38,7 @@ Durum: `bekliyor` / `sürüyor` / `bitti`. Görev bitip build+test geçince sorm
 | 26 | Adres arama (Nominatim) + rota (OSRM) haritada + kalan mesafe/süre | bekliyor | kod-yazici + test-yazici | - |
 | 27 | Rota takibi: sıradaki dönüş kartı, rotadan sapınca yeniden hesapla | bekliyor | kod-yazici + test-yazici | - |
 | 28 | Çevrimdışı harita karosu önbelleği (görülen bölge + rota koridoru) | bekliyor | kod-yazici | - |
+| 37 | Sürüşte ekran açık kalsın ("Ekranı açık tut" ayarı) + pil kısıtlaması bilgisi (`tasks/T37-ekran-acik-pil.md`) | bitti | claude | birim testi + Android Debug build; cihazda doğrulanmadı (#1) |
 
 ## Görev detayları
 

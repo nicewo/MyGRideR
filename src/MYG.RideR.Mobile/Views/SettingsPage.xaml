@@ -52,6 +52,24 @@
         </Border>
         <Border Style="{StaticResource CardStyle}">
             <VerticalStackLayout Spacing="{StaticResource SpaceMd}">
+                <Label Style="{StaticResource CaptionLabel}" Text="Ekranı açık tut" />
+                <Picker
+                    Title="Ekranı açık tut"
+                    TextColor="{StaticResource TextPrimary}"
+                    ItemsSource="{Binding KeepScreenOnOptions}"
+                    SelectedIndex="{Binding KeepScreenOnIndex}" />
+                <VerticalStackLayout Spacing="{StaticResource SpaceMd}" IsVisible="{Binding IsBatterySupported}">
+                    <Label Style="{StaticResource CaptionLabel}" Text="{Binding BatteryStatus}" />
+                    <Button
+                        Command="{Binding OpenBatterySettingsCommand}"
+                        IsVisible="{Binding IsBatteryRestricted}"
+                        Text="Pil ayarlarını aç"
+                        HorizontalOptions="Center" />
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </Border>
+        <Border Style="{StaticResource CardStyle}">
+            <VerticalStackLayout Spacing="{StaticResource SpaceMd}">
                 <Grid ColumnDefinitions="*,Auto">
                     <Label Style="{StaticResource CaptionLabel}" Text="Sesli hız uyarısı" VerticalOptions="Center" />
                     <Switch Grid.Column="1" IsToggled="{Binding SpeedAlertEnabled}" />

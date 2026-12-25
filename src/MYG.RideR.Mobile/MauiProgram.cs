@@ -64,6 +64,11 @@ public static class MauiProgram
         builder.Services.AddSingleton<IRecordingKeepAlive, NoOpRecordingKeepAlive>();
 #endif
 #if ANDROID
+        builder.Services.AddSingleton<IBatteryOptimization, MYG.RideR.Mobile.Platforms.Android.Services.AndroidBatteryOptimization>();
+#else
+        builder.Services.AddSingleton<IBatteryOptimization, NoOpBatteryOptimization>();
+#endif
+#if ANDROID
         builder.Services.AddSingleton<IGnssStatusService, MYG.RideR.Mobile.Platforms.Android.Services.AndroidGnssStatusService>();
 #else
         builder.Services.AddSingleton<IGnssStatusService, NoOpGnssStatusService>();

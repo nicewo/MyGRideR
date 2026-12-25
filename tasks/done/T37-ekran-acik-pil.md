@@ -25,3 +25,23 @@ Motosiklet göstergesi olarak kullanılıyor; şu an kodda ekranı açık tutan 
 `dotnet build src/MYG.RideR.Mobile/MYG.RideR.Mobile.csproj -f net10.0-android -c Debug --nologo -v q`
 
 Android derlemesi birkaç dakika sürebilir; komuta uzun süre sınırı (10 dk) ver.
+
+
+## Result (2026-12-26 00:21, sonnet)
+Local build: dotnet ok
+
+- src/MYG.RideR.Mobile/Platforms/Android/Services/AndroidBatteryOptimization.cs (yeni)
+- src/MYG.RideR.Mobile/MauiProgram.cs
+- src/MYG.RideR.Mobile/ViewModels/DashboardViewModel.cs
+- src/MYG.RideR.Mobile/ViewModels/SettingsViewModel.cs
+- src/MYG.RideR.Mobile/Views/DashboardPage.xaml.cs
+- src/MYG.RideR.Mobile/Views/SettingsPage.xaml
+- src/MYG.RideR.Mobile/Views/SettingsPage.xaml.cs
+- tests/MYG.RideR.UnitTests/Dashboard/KeepScreenOnPolicyTests.cs (yeni)
+- docs/TASKS.md
+Build/Test:
+- `dotnet test tests/MYG.RideR.UnitTests --nologo -v q`: 244/244 geçti.
+- `dotnet build src/MYG.RideR.Mobile/MYG.RideR.Mobile.csproj -f net10.0-android -c Debug --nologo -v q`: 0 hata, 6 CA1416 uyarısı (`RecordingForegroundService.cs` ve `AndroidAppUpdater.cs`, bu görevde değiştirilmedi).
+Remaining:
+- Cihazda doğrulanmadı: ekranın açık kalması ve bırakılması, güç tuşu davranışı, pil ayarı sayfasının açılması, dönüşte durum satırının yenilenmesi, ilk kayıttaki toast, Ayarlar'ın dikey ve yatay yerleşimi.
+- Pil bilgisi, telefon muaf değilken başlatılan ilk kayıtta bir kez gösterilir. Telefon ilk kayıtta muafsa ve kısıtlama sonradan açılırsa, sonraki ilk kısıtlı kayıtta gösterilir.

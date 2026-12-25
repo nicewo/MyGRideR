@@ -24,8 +24,10 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     private string _updateStatus;
 
-    public SettingsViewModel(ICrashLog crashLog, IErrorReporter errorReporter, IAppUpdater appUpdater, SpeechService speech)
+    public SettingsViewModel(ICrashLog crashLog, IErrorReporter errorReporter, IAppUpdater appUpdater, SpeechService speech,
+        IBatteryOptimization battery)
     {
+        _battery = battery;
         _speech = speech;
         _crashLog = crashLog;
         _errorReporter = errorReporter;
@@ -38,6 +40,46 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     [RelayCommand]
     private Task CheckUpdateAsync() => _appUpdater.CheckAsync(userInitiated: true);
+
+    private readonly IBatteryOptimization _battery;
+
+    // Sıra KeepScreenOnMode değerleriyle aynıdır.
+    public IReadOnlyList<string> KeepScreenOnOptions { get; } = ["Kapalı", "Kayıt sürerken", "Gösterge açıkken"];
+
+    [ObservableProperty]
+    private int _keepScreenOnIndex = (int)KeepScreenOnSettings.Mode;
+
+    partial void OnKeepScreenOnIndexChanged(int value)
+    {
+        // Picker yeniden bağlanırken -1 gönderebilir.
+        if (value >= 0 && value < KeepScreenOnOptions.Count)
+            KeepScreenOnSettings.Mode = (KeepScreenOnMode)value;
+    }
+
+    public bool IsBatterySupported => _battery.IsSupported;
+
+    [ObservableProperty]
+    private string _batteryStatus = string.Empty;
+
+    [ObservableProperty]
+    private bool _isBatteryRestricted;
+
+    public void RefreshBatteryStatus()
+    {
+        if (!_battery.IsSupported)
+            return;
+
+        var exempt = _battery.IsExempt;
+        IsBatteryRestricted = !exempt;
+        BatteryStatus = BatteryRestriction.StatusText(exempt);
+    }
+
+    [RelayCommand]
+    private void OpenBatterySettings()
+    {
+        if (!_battery.OpenSettings())
+            BatteryStatus = "Pil ayarı sayfası açılamadı. Telefon ayarlarından pil bölümüne bakın.";
+    }
 
     private const string VehicleModeKey = "vehicle_mode";
 
@@ -111,6 +153,8 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         SpeedAlertEnabled = SpeedAlertSettings.Enabled;
         SpeedAlertLimitIndex = LimitIndex();
+        KeepScreenOnIndex = (int)KeepScreenOnSettings.Mode;
+        RefreshBatteryStatus();
         var text = await _crashLog.ReadAsync();
         CrashLogStatus = CrashLogStatusText.From(text is null ? null : Encoding.UTF8.GetByteCount(text));
     }

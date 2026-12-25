@@ -25,6 +25,8 @@ public partial class DashboardViewModel : ObservableObject
     private bool _foreground = true;
     private GpsBlockReason _blockReason;
     private readonly ApproximatePositionCoordinator _approximate;
+    private readonly IBatteryOptimization _battery;
+    private const string BatteryNoticeKey = "battery_notice_shown";
     private double? _lastCourse;
     private readonly SemaphoreSlim _liveGate = new(1, 1);
     private bool _recovered;
@@ -93,6 +95,10 @@ public partial class DashboardViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsRecording { get; private set; }
 
+    /// <summary>Sürüş sürüyor; bitmiş ama henüz kaydedilememiş sürüş sayılmaz.</summary>
+    [ObservableProperty]
+    public partial bool IsRideInProgress { get; private set; }
+
     [ObservableProperty]
     public partial string RecordButtonText { get; private set; } = "BAŞLAT";
 
@@ -108,8 +114,10 @@ public partial class DashboardViewModel : ObservableObject
         IGnssStatusService gnss,
         ITripRepository tripRepository,
         ILocationAvailability locationAvailability,
-        IApproximateLocationService approximateLocation)
+        IApproximateLocationService approximateLocation,
+        IBatteryOptimization battery)
     {
+        _battery = battery;
         _approximate = new ApproximatePositionCoordinator(approximateLocation, timeProvider);
         _approximate.Changed += Approximate_Changed;
         _locationAvailability = locationAvailability;
@@ -190,6 +198,7 @@ public partial class DashboardViewModel : ObservableObject
             if (starting)
             {
                 await _tripRecorder.StartAsync();
+                NotifyBatteryRestriction();
             }
             else
             {
@@ -217,6 +226,24 @@ public partial class DashboardViewModel : ObservableObject
         }
     }
 
+    // Kayıt başladıktan sonra çağrılır; hata kaydı etkilemez.
+    private void NotifyBatteryRestriction()
+    {
+        try
+        {
+            if (!BatteryRestriction.ShouldNotify(_battery.IsExempt, Preferences.Default.Get(BatteryNoticeKey, false)))
+                return;
+
+            Preferences.Default.Set(BatteryNoticeKey, true);
+            ShowToast(BatteryRestriction.RecordingNotice);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex);
+            _crashLog.Record(ex, "Battery restriction notice");
+        }
+    }
+
     private async Task RefreshOdometerAsync()
     {
         try
@@ -231,7 +258,9 @@ public partial class DashboardViewModel : ObservableObject
         }
     }
 
-    private static void ShowRecordingError(string message) =>
+    private static void ShowRecordingError(string message) => ShowToast(message);
+
+    private static void ShowToast(string message) =>
         MainThread.BeginInvokeOnMainThread(() =>
             _ = CommunityToolkit.Maui.Alerts.Toast.Make(message, CommunityToolkit.Maui.Core.ToastDuration.Long).Show());
 
@@ -244,6 +273,7 @@ public partial class DashboardViewModel : ObservableObject
     {
         var trip = _tripRecorder.CurrentTrip;
         IsRecording = trip is not null;
+        IsRideInProgress = trip?.Status == TripStatus.Recording;
         RecordButtonText = trip?.Status == TripStatus.Completed ? "KAYDET" : IsRecording ? "DURDUR" : "BAŞLAT";
 
         if (trip is null)
