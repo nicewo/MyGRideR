@@ -17,9 +17,14 @@ public sealed class GaugeDrawable : IDrawable
 
     public void Draw(ICanvas canvas, RectF dirtyRect)
     {
-        var cx = dirtyRect.Center.X;
-        var cy = dirtyRect.Center.Y;
-        var size = Math.Min(dirtyRect.Width, dirtyRect.Height);
+        // 340 birimlik tasarım alana orantılı ölçeklenir (çentik ve sayılar dahil).
+        const float size = 340f;
+        const float cx = 0f;
+        const float cy = 0f;
+        var scale = Math.Min(dirtyRect.Width, dirtyRect.Height) / size;
+        canvas.SaveState();
+        canvas.Translate(dirtyRect.Center.X, dirtyRect.Center.Y);
+        canvas.Scale(scale, scale);
         var outer = size / 2f - 14f;
 
         canvas.FillColor = Color.FromArgb("#0B1118");
@@ -63,6 +68,8 @@ public sealed class GaugeDrawable : IDrawable
                     HorizontalAlignment.Center, VerticalAlignment.Center);
             }
         }
+
+        canvas.RestoreState();
     }
 
     private static PointF Point(float cx, float cy, float r, float degrees)

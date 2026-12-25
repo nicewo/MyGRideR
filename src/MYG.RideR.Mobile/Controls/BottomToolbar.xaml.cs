@@ -21,6 +21,15 @@ public partial class BottomToolbar : ContentView
         Unloaded += (_, _) => SpeedAlertSettings.Changed -= RefreshAlertText;
     }
 
+    /// <summary>Yatay ekran için alçak çubuk; kayıt düğmesi eldivenle basılacak boyda kalır.</summary>
+    public void SetCompact(bool compact)
+    {
+        Bar.Margin = compact ? new Thickness(12, 0, 12, 4) : new Thickness(12, 0, 12, 10);
+        Bar.Padding = compact ? new Thickness(6, 0) : new Thickness(6, 4);
+        RecordButton.HeightRequest = RecordButton.WidthRequest = compact ? 56 : 64;
+        RecordButton.CornerRadius = compact ? 28 : 32;
+    }
+
     private async void TripsClicked(object? sender, EventArgs e) =>
         await Shell.Current.GoToAsync(nameof(TripsPage));
 

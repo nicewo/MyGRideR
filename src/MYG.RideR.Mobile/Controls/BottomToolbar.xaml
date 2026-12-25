@@ -6,6 +6,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
     <Border
+        x:Name="Bar"
         Margin="12,0,12,10"
         Padding="6,4"
         BackgroundColor="{StaticResource PanelBackground}"
@@ -24,6 +25,7 @@
                 TextColor="White" />
 
             <Button
+                x:Name="RecordButton"
                 Grid.Column="1"
                 BackgroundColor="{StaticResource Alert}"
                 Command="{Binding ToggleRecordingCommand}"

@@ -10,30 +10,36 @@
     BackgroundColor="{StaticResource PageBackground}"
     Shell.NavBarIsVisible="False">
 
-    <Grid RowDefinitions="56,*,Auto">
+    <Grid x:Name="RootGrid" RowDefinitions="56,*,Auto">
 
         <controls:TopStatusBar
             Grid.Row="0"
             GpsQualityColor="{Binding GpsQualityColor}"
             GpsSummaryText="{Binding GpsSummaryText}" />
 
-        <ScrollView Grid.Row="1">
-            <VerticalStackLayout Padding="12,0" Spacing="10">
+        <!--  Yatayda kadran sol sütuna taşınır; harita her zaman aynı yerde kalır.  -->
+        <Grid x:Name="Body" Grid.Row="1" ColumnDefinitions="Auto,*">
+
+        <ScrollView x:Name="Scroller" Grid.Column="1">
+            <VerticalStackLayout x:Name="ContentStack" Padding="12,0" Spacing="10">
 
                 <!--  Saat + Pusula  -->
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
                     <Border
+                        x:Name="ClockCard"
                         Padding="14,10"
                         BackgroundColor="{StaticResource PanelBackground}"
                         Stroke="{StaticResource PanelStroke}"
                         StrokeShape="RoundRectangle 14">
                         <VerticalStackLayout>
                             <Label
+                                x:Name="ClockLabel"
                                 FontAttributes="Bold"
                                 FontSize="40"
                                 Text="{Binding ClockShort}"
                                 TextColor="White" />
                             <Label
+                                x:Name="DateLabel"
                                 FontSize="12"
                                 Text="{Binding DateText}"
                                 TextColor="{StaticResource TextSecondary}" />
@@ -41,6 +47,7 @@
                     </Border>
 
                     <Border
+                        x:Name="CompassCard"
                         Grid.Column="1"
                         Padding="14,10"
                         BackgroundColor="{StaticResource PanelBackground}"
@@ -49,6 +56,7 @@
                         <Grid ColumnDefinitions="*,*">
                             <VerticalStackLayout VerticalOptions="Center">
                                 <Label
+                                    x:Name="CompassIcon"
                                     FontSize="20"
                                     Text="🧭"
                                     TextColor="{StaticResource Alert}" />
@@ -65,6 +73,7 @@
                                     Text="{Binding SatelliteText}"
                                     TextColor="{StaticResource Success}" />
                                 <Label
+                                    x:Name="SatelliteCaption"
                                     FontSize="10"
                                     Text="UYDU"
                                     TextColor="{StaticResource NeonBlue}" />
@@ -75,6 +84,7 @@
 
                 <!--  Gösterge  -->
                 <controls:SpeedGauge
+                    x:Name="Gauge"
                     Margin="0,8,0,0"
                     HeightRequest="340"
                     HorizontalOptions="Center"
@@ -163,7 +173,9 @@
             </VerticalStackLayout>
         </ScrollView>
 
-        <controls:BottomToolbar Grid.Row="2" />
+        </Grid>
+
+        <controls:BottomToolbar x:Name="Toolbar" Grid.Row="2" />
 
     </Grid>
 

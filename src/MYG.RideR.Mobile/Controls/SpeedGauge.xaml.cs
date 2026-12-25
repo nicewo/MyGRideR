@@ -1,3 +1,5 @@
+using MYG.RideR.Application.Dashboard;
+
 namespace MYG.RideR.Mobile.Controls;
 
 public partial class SpeedGauge : ContentView
@@ -34,6 +36,19 @@ public partial class SpeedGauge : ContentView
     {
         InitializeComponent();
         Canvas.Drawable = _drawable;
+    }
+
+    /// <summary>Kadranı ve yazıları 340 birimlik tasarıma göre ölçekler.</summary>
+    public void SetDiameter(double diameter)
+    {
+        var scale = diameter / DashboardLayout.PortraitGaugeDiameter;
+        WidthRequest = HeightRequest = diameter;
+        Dial.WidthRequest = Dial.HeightRequest = diameter;
+        SpeedLabel.FontSize = 96 * scale;
+        UnitLabel.FontSize = 18 * scale;
+        // Küçülen kadranda sistem yazı büyütmesi rakamı taşırmasın.
+        SpeedLabel.FontAutoScalingEnabled = UnitLabel.FontAutoScalingEnabled = scale >= 1;
+        Canvas.Invalidate();
     }
 
     private void OnSpeedChanged(int speed)
