@@ -45,11 +45,11 @@ public sealed class GpsStatusTracker
         _lastSample = _timeProvider.GetTimestamp();
     }
 
-    public GpsStatusDisplay Evaluate()
+    public GpsStatusDisplay Evaluate(bool hasApproximate = false)
     {
         if (HasFix && _timeProvider.GetElapsedTime(_lastSample) > FixLostAfter)
             RestartSearch();
 
-        return GpsStatusPolicy.Resolve(_blockReason, _quality, _timeProvider.GetElapsedTime(_searchStarted));
+        return GpsStatusPolicy.Resolve(_blockReason, _quality, _timeProvider.GetElapsedTime(_searchStarted), hasApproximate);
     }
 }

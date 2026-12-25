@@ -26,7 +26,8 @@ public static class GpsStatusPolicy
     /// <param name="blockReason">Why the feed could not start; takes precedence over everything else.</param>
     /// <param name="quality">Quality of the latest sample; <see cref="GpsQuality.NoFix"/> while no fix is held.</param>
     /// <param name="searchingFor">Time since the current search began (reset when a fix is lost).</param>
-    public static GpsStatusDisplay Resolve(GpsBlockReason blockReason, GpsQuality quality, TimeSpan searchingFor)
+    /// <param name="hasApproximate">An approximate (network) position is shown instead of a fix.</param>
+    public static GpsStatusDisplay Resolve(GpsBlockReason blockReason, GpsQuality quality, TimeSpan searchingFor, bool hasApproximate = false)
     {
         switch (blockReason)
         {
@@ -40,6 +41,7 @@ public static class GpsStatusPolicy
         {
             GpsQuality.Good => new GpsStatusDisplay("GPS iyi", GpsStatusLevel.Good),
             GpsQuality.Fair or GpsQuality.Poor => new GpsStatusDisplay("GPS zayıf", GpsStatusLevel.Warning),
+            _ when hasApproximate => new GpsStatusDisplay("Yaklaşık konum · uydu aranıyor", GpsStatusLevel.Warning),
             _ when searchingFor > WeakSignalAfter => new GpsStatusDisplay("Sinyal zayıf, açık alana çık", GpsStatusLevel.Warning),
             _ => new GpsStatusDisplay("Uydu aranıyor", GpsStatusLevel.Warning)
         };

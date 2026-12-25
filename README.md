@@ -27,6 +27,7 @@
 - GPX 1.1 export and share, for a single trip or for all trips
 - Rename and delete saved trips from the trip list (not verified on a device, donanimda dogrulanmadi)
 - Spoken speed-limit alert (Turkish TTS, limit 30-200 km/h, off by default); it works only while the location feed is running and is **not verified on a device (donanimda dogrulanmadi)**
+- Approximate (network/fused) position on the dashboard map until GPS has a fix; never recorded (not verified on a device, donanimda dogrulanmadi)
 - Reusable speed gauge, map panel, status bar, statistic cards, and bottom toolbar
 - Dark-first design tokens for colors, typography, and spacing
 - MVVM view models and dependency injection setup

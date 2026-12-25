@@ -48,8 +48,10 @@ public static class MauiProgram
 #if ANDROID
         // Direct GPS provider, no distance filter (MAUI Geolocation registers minUpdateDistance=50 m).
         builder.Services.AddSingleton<ILocationService, MYG.RideR.Mobile.Platforms.Android.Services.AndroidLocationService>();
+        builder.Services.AddSingleton<IApproximateLocationService, MYG.RideR.Mobile.Platforms.Android.Services.AndroidApproximateLocationService>();
 #else
         builder.Services.AddSingleton<ILocationService, MauiLocationService>();
+        builder.Services.AddSingleton<IApproximateLocationService, NoOpApproximateLocationService>();
 #endif
 #if ANDROID
         builder.Services.AddSingleton<ILocationAvailability, MYG.RideR.Mobile.Platforms.Android.Services.AndroidLocationAvailability>();

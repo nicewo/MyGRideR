@@ -20,6 +20,8 @@ public partial class MapPanel : ContentView
     private bool _follow = true;
     private bool _programmatic;
     private bool _hasFix;
+    private (double Lat, double Lon)? _approximate;
+    private bool _zoomedToApproximate;
     private double _lastLat;
     private double _lastLon;
 
@@ -39,7 +41,7 @@ public partial class MapPanel : ContentView
         Map.Map.Navigator.RotationLock = true;
         Map.Map.Navigator.ViewportChanged += (_, _) =>
         {
-            if (!_programmatic && _hasFix)
+            if (!_programmatic && (_hasFix || _approximate is not null))
             {
                 _follow = false;
             }
@@ -58,15 +60,55 @@ public partial class MapPanel : ContentView
         _positionLayer.Features = [feature];
         _positionLayer.DataHasChanged();
 
+        var restoreZoom = _zoomedToApproximate;
+        _zoomedToApproximate = false;
+        _approximate = null;
+
         if (!_hasFix)
         {
             _hasFix = true;
+            _follow = true;
             Center(point, InitialResolution, zoom: true);
         }
         else if (_follow)
         {
-            Center(point, null, zoom: false);
+            // Coming back from the approximate view also restores the riding zoom.
+            Center(point, InitialResolution, zoom: restoreZoom);
         }
+    }
+
+    /// <summary>Faded marker and accuracy circle, shown while there is no GPS fix.</summary>
+    public void ShowApproximate(double lat, double lon, double accuracyMeters)
+    {
+        if (_approximate is null)
+            _follow = true;
+        _approximate = (lat, lon);
+
+        _positionLayer.Features =
+        [
+            MapStyles.CreateAccuracyCircle(lat, lon, accuracyMeters),
+            MapStyles.CreateFadedDot(lat, lon)
+        ];
+        _positionLayer.DataHasChanged();
+
+        if (_follow)
+        {
+            var viewSize = Math.Min(Map.Width, Map.Height);
+            var resolution = MapStyles.ResolutionToFit(lat, accuracyMeters, viewSize, InitialResolution);
+            Center(MapStyles.ToMercator(lat, lon), resolution, zoom: true);
+            _zoomedToApproximate = true;
+        }
+    }
+
+    /// <summary>Removes the approximate marker and puts the last GPS marker back, if there was one.</summary>
+    public void ClearApproximate()
+    {
+        if (_approximate is null)
+            return;
+
+        _approximate = null;
+        _positionLayer.Features = _hasFix ? [MapStyles.CreateDot(_lastLat, _lastLon, MapStyles.NeonBlue)] : [];
+        _positionLayer.DataHasChanged();
     }
 
     public void SetRoute(IReadOnlyList<(double Lat, double Lon)> points)
@@ -95,14 +137,14 @@ public partial class MapPanel : ContentView
     private void LocateClicked(object? sender, EventArgs e)
     {
         // Uses the last live sample pushed by the dashboard; no separate Geolocation request.
-        if (!_hasFix)
+        if (!_hasFix && _approximate is null)
         {
             return;
         }
 
         _follow = true;
-        var (x, y) = SphericalMercator.FromLonLat(_lastLon, _lastLat);
-        Center(new MPoint(x, y), null, zoom: false);
+        var (lat, lon) = _approximate ?? (_lastLat, _lastLon);
+        Center(MapStyles.ToMercator(lat, lon), null, zoom: false);
     }
 
     private async void LayersClicked(object? sender, EventArgs e) =>

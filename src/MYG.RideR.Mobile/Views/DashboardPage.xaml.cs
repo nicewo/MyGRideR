@@ -1,3 +1,4 @@
+using MYG.RideR.Application.Abstractions;
 using MYG.RideR.Application.Dashboard;
 using MYG.RideR.Mobile.Interfaces;
 using MYG.RideR.Mobile.ViewModels;
@@ -12,6 +13,7 @@ public partial class DashboardPage : ContentPage
     private IDispatcherTimer? _routeTimer;
     private readonly SafeAreaEdges _portraitSafeArea;
     private bool _isLandscape;
+    private Window? _window;
 
     public DashboardPage(DashboardViewModel viewModel, IErrorReporter errorReporter)
     {
@@ -90,6 +92,11 @@ public partial class DashboardPage : ContentPage
         _viewModel.StartClock();
         _viewModel.PositionChanged -= ViewModel_PositionChanged;
         _viewModel.PositionChanged += ViewModel_PositionChanged;
+        _viewModel.ApproximateChanged -= ViewModel_ApproximateChanged;
+        _viewModel.ApproximateChanged += ViewModel_ApproximateChanged;
+        // OnDisappearing does not run when the app goes to the background.
+        WatchWindow(Window);
+        _viewModel.SetForeground(true);
         StartRouteTimer();
 
         try
@@ -106,6 +113,34 @@ public partial class DashboardPage : ContentPage
 
     private void ViewModel_PositionChanged(double lat, double lon, double? course) =>
         MapView.UpdatePosition(lat, lon, course);
+
+    private void ViewModel_ApproximateChanged(ApproximateLocation? location)
+    {
+        if (location is null)
+            MapView.ClearApproximate();
+        else
+            MapView.ShowApproximate(location.Latitude, location.Longitude, location.AccuracyMeters);
+    }
+
+    private void WatchWindow(Window? window)
+    {
+        if (_window is not null)
+        {
+            _window.Stopped -= Window_Stopped;
+            _window.Resumed -= Window_Resumed;
+        }
+
+        _window = window;
+        if (_window is not null)
+        {
+            _window.Stopped += Window_Stopped;
+            _window.Resumed += Window_Resumed;
+        }
+    }
+
+    private void Window_Stopped(object? sender, EventArgs e) => _viewModel.SetForeground(false);
+
+    private void Window_Resumed(object? sender, EventArgs e) => _viewModel.SetForeground(true);
 
     private void StartRouteTimer()
     {
@@ -134,6 +169,9 @@ public partial class DashboardPage : ContentPage
     {
         _viewModel.StopClock();
         _viewModel.PositionChanged -= ViewModel_PositionChanged;
+        _viewModel.ApproximateChanged -= ViewModel_ApproximateChanged;
+        WatchWindow(null);
+        MapView.ClearApproximate();
         _routeTimer?.Stop();
         base.OnDisappearing();
 

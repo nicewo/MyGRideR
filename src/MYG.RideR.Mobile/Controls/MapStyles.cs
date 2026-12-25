@@ -52,6 +52,49 @@ public static class MapStyles
         return feature;
     }
 
+    public static PointFeature CreateFadedDot(double lat, double lon)
+    {
+        var feature = CreateDot(lat, lon, NeonBlue);
+        foreach (var style in feature.Styles.OfType<SymbolStyle>())
+            style.Opacity = 0.5f;
+        return feature;
+    }
+
+    public static IFeature CreateAccuracyCircle(double lat, double lon, double radiusMeters)
+    {
+        const int Segments = 64;
+        var center = ToMercator(lat, lon);
+        var radius = ToMercatorLength(lat, radiusMeters);
+
+        var ring = new Coordinate[Segments + 1];
+        for (var i = 0; i < Segments; i++)
+        {
+            var angle = 2 * Math.PI * i / Segments;
+            ring[i] = new Coordinate(center.X + radius * Math.Cos(angle), center.Y + radius * Math.Sin(angle));
+        }
+
+        ring[Segments] = ring[0];
+
+        var feature = new GeometryFeature(new Polygon(new LinearRing(ring)));
+        feature.Styles.Add(new VectorStyle
+        {
+            Fill = new Brush(Color.FromArgb(45, NeonBlue.R, NeonBlue.G, NeonBlue.B)),
+            Outline = new Pen(Color.FromArgb(120, NeonBlue.R, NeonBlue.G, NeonBlue.B), 1)
+        });
+        return feature;
+    }
+
+    /// <summary>Resolution (mercator units per view unit) at which the circle fits the view.</summary>
+    public static double ResolutionToFit(double lat, double radiusMeters, double viewSize, double minResolution)
+    {
+        var size = viewSize > 0 ? viewSize : 200; // not laid out yet
+        return Math.Max(minResolution, ToMercatorLength(lat, radiusMeters) * 2.4 / size);
+    }
+
+    // Web mercator stretches lengths by 1/cos(latitude).
+    private static double ToMercatorLength(double lat, double meters) =>
+        meters / Math.Max(0.01, Math.Cos(lat * Math.PI / 180));
+
     public static PointFeature CreateDot(double lat, double lon, Color fill, double sizePx = 10)
     {
         var feature = new PointFeature(ToMercator(lat, lon));

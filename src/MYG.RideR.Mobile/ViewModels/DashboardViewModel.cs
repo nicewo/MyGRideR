@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MYG.RideR.Application.Abstractions;
 using MYG.RideR.Application.Dashboard;
+using MYG.RideR.Application.Location;
 using MYG.RideR.Application.Trips;
 using MYG.RideR.Core.Domain;
 using MYG.RideR.Mobile.Interfaces;
@@ -21,6 +22,9 @@ public partial class DashboardViewModel : ObservableObject
     private readonly GpsStatusTracker _gpsStatus;
     private bool _liveWanted;
     private bool _liveAcquired;
+    private bool _foreground = true;
+    private GpsBlockReason _blockReason;
+    private readonly ApproximatePositionCoordinator _approximate;
     private double? _lastCourse;
     private readonly SemaphoreSlim _liveGate = new(1, 1);
     private bool _recovered;
@@ -103,8 +107,11 @@ public partial class DashboardViewModel : ObservableObject
         ICrashLog crashLog,
         IGnssStatusService gnss,
         ITripRepository tripRepository,
-        ILocationAvailability locationAvailability)
+        ILocationAvailability locationAvailability,
+        IApproximateLocationService approximateLocation)
     {
+        _approximate = new ApproximatePositionCoordinator(approximateLocation, timeProvider);
+        _approximate.Changed += Approximate_Changed;
         _locationAvailability = locationAvailability;
         _gpsStatus = new GpsStatusTracker(timeProvider);
         _tripRepository = tripRepository;
@@ -242,7 +249,8 @@ public partial class DashboardViewModel : ObservableObject
         if (trip is null)
         {
             var latestSpeed = _liveFeed.LatestSample?.SpeedMetersPerSecond;
-            SpeedKmh = latestSpeed is { } mps ? (int)Math.Round(mps * 3.6) : 0;
+            // With only an approximate position the last GPS speed is stale.
+            SpeedKmh = _approximate.Current is null && latestSpeed is { } mps ? (int)Math.Round(mps * 3.6) : 0;
             return;
         }
 
@@ -250,7 +258,7 @@ public partial class DashboardViewModel : ObservableObject
         if (summary is null)
             return;
 
-        SpeedKmh = (int)Math.Round(summary.CurrentSpeedKmh);
+        SpeedKmh = _approximate.Current is null ? (int)Math.Round(summary.CurrentSpeedKmh) : 0;
         DistanceKm = Math.Round(summary.DistanceKm, 2);
         AverageSpeedKmh = (int)Math.Round(summary.AverageSpeedKmh);
         MaximumSpeedKmh = (int)Math.Round(summary.MaximumSpeedKmh);
@@ -296,7 +304,7 @@ public partial class DashboardViewModel : ObservableObject
                 _gnss.StatusChanged -= Gnss_StatusChanged;
                 _gnss.StatusChanged += Gnss_StatusChanged;
                 _gnss.Start();
-                _gpsStatus.SetBlockReason(GpsBlockReason.None);
+                SetBlockReason(GpsBlockReason.None);
                 if (_liveFeed.LatestSample is { } latest)
                 {
                     ApplyLive(latest);
@@ -305,9 +313,10 @@ public partial class DashboardViewModel : ObservableObject
             else
             {
                 _liveFeed.SampleReceived -= LiveFeed_SampleReceived;
-                _gpsStatus.SetBlockReason(await GetBlockReasonAsync());
+                SetBlockReason(await GetBlockReasonAsync());
             }
 
+            UpdateApproximate();
             ApplyGpsStatus();
         }
         finally
@@ -319,6 +328,7 @@ public partial class DashboardViewModel : ObservableObject
     public async Task StopLiveAsync()
     {
         _liveWanted = false;
+        UpdateApproximate();
         await _liveGate.WaitAsync();
         try
         {
@@ -352,6 +362,32 @@ public partial class DashboardViewModel : ObservableObject
     /// <summary>Raised on the main thread for every live sample: latitude, longitude, course (deg, nullable).</summary>
     public event Action<double, double, double?>? PositionChanged;
 
+    /// <summary>Raised on the main thread: the approximate position to show on the map, or null to remove it.</summary>
+    public event Action<ApproximateLocation?>? ApproximateChanged;
+
+    /// <summary>The approximate position is only listened to while the app is in the foreground.</summary>
+    public void SetForeground(bool foreground)
+    {
+        _foreground = foreground;
+        UpdateApproximate();
+    }
+
+    private void UpdateApproximate() =>
+        _approximate.SetActive(_liveWanted && _liveAcquired && _foreground && _blockReason == GpsBlockReason.None);
+
+    private void Approximate_Changed(ApproximateLocation? location)
+    {
+        ApproximateChanged?.Invoke(location);
+        ApplyGpsStatus();
+        Refresh();
+    }
+
+    private void SetBlockReason(GpsBlockReason reason)
+    {
+        _blockReason = reason;
+        _gpsStatus.SetBlockReason(reason);
+    }
+
     public IReadOnlyList<(double Lat, double Lon)> GetCurrentRoutePoints() => _tripRecorder.GetCurrentRoutePoints();
 
     private void ApplyLive(LocationSample sample)
@@ -372,6 +408,7 @@ public partial class DashboardViewModel : ObservableObject
         HeadingText = LiveReadout.HeadingText(_lastCourse);
         AccuracyText = LiveReadout.AccuracyText(sample.AccuracyMeters);
         _gpsStatus.ReportSample(LiveReadout.GpsQuality(sample.AccuracyMeters));
+        _approximate.ReportGpsFix();
         ApplyGpsStatus();
         PositionChanged?.Invoke(sample.Latitude, sample.Longitude, _lastCourse);
         Refresh();
@@ -394,11 +431,12 @@ public partial class DashboardViewModel : ObservableObject
             if (_liveWanted && _liveGate.CurrentCount > 0)
             {
                 var reason = await GetBlockReasonAsync();
-                _gpsStatus.SetBlockReason(reason);
+                SetBlockReason(reason);
                 if (!_liveAcquired && reason == GpsBlockReason.None)
                     await AcquireLiveAsync();
             }
 
+            UpdateApproximate();
             ApplyGpsStatus();
         }
         catch (Exception ex)
@@ -409,7 +447,7 @@ public partial class DashboardViewModel : ObservableObject
 
     private void ApplyGpsStatus()
     {
-        var display = _gpsStatus.Evaluate();
+        var display = _gpsStatus.Evaluate(_approximate.Current is not null);
         GpsStatus = display.Text;
         GpsQualityColor = display.Level switch
         {

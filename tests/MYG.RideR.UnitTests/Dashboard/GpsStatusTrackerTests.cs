@@ -55,6 +55,18 @@ public sealed class GpsStatusTrackerTests
         Assert.Equal("Uydu aranıyor", tracker.Evaluate().Text);
     }
 
+    [Fact]
+    public void ApproximatePosition_IsNamedUntilTheFixArrives()
+    {
+        var tracker = new GpsStatusTracker(_time);
+        _time.Advance(120);
+        Assert.Equal("Yaklaşık konum · uydu aranıyor", tracker.Evaluate(hasApproximate: true).Text);
+
+        tracker.ReportSample(GpsQuality.Good);
+
+        Assert.Equal("GPS iyi", tracker.Evaluate(hasApproximate: true).Text);
+    }
+
     private sealed class ManualTime : TimeProvider
     {
         private long _ticks;
