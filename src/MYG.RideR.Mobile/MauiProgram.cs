@@ -4,6 +4,8 @@ using Microsoft.Extensions.Logging;
 using MYG.RideR.Application.Abstractions;
 using MYG.RideR.Application.DependencyInjection;
 using MYG.RideR.Infrastructure.DependencyInjection;
+using MYG.RideR.Infrastructure.Maps;
+using MYG.RideR.Mobile.Controls;
 using MYG.RideR.Mobile.Interfaces;
 using MYG.RideR.Mobile.Services;
 using MYG.RideR.Mobile.ViewModels;
@@ -25,6 +27,13 @@ public static class MauiProgram
             })
             .UseMauiCommunityToolkit()
             .UseSkiaSharp();
+
+        var tileCache = new DiskTileCache(Path.Combine(FileSystem.CacheDirectory, "map-tiles"));
+        MapStyles.TileClient = new HttpClient(
+            new TileCacheHandler(tileCache, $"MYG-RideR/{AppInfo.VersionString}", new HttpClientHandler()));
+
+        builder.Services
+            .AddSingleton<IMapTileCache>(tileCache);
 
         builder.Services
             .AddApplicationServices()

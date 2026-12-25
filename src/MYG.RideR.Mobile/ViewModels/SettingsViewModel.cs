@@ -1,6 +1,7 @@
 using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using MYG.RideR.Application.Abstractions;
 using MYG.RideR.Application.Dashboard;
 using MYG.RideR.Application.Diagnostics;
 using MYG.RideR.Mobile.Interfaces;
@@ -25,8 +26,9 @@ public sealed partial class SettingsViewModel : ObservableObject
     private string _updateStatus;
 
     public SettingsViewModel(ICrashLog crashLog, IErrorReporter errorReporter, IAppUpdater appUpdater, SpeechService speech,
-        IBatteryOptimization battery)
+        IBatteryOptimization battery, IMapTileCache tileCache)
     {
+        _tileCache = tileCache;
         _battery = battery;
         _speech = speech;
         _crashLog = crashLog;
@@ -160,6 +162,31 @@ public sealed partial class SettingsViewModel : ObservableObject
         RefreshBatteryStatus();
         var text = await _crashLog.ReadAsync();
         CrashLogStatus = CrashLogStatusText.From(text is null ? null : Encoding.UTF8.GetByteCount(text));
+        await RefreshMapCacheAsync();
+    }
+
+    private readonly IMapTileCache _tileCache;
+
+    [ObservableProperty]
+    private string _mapCacheStatus = MapCacheText.From(0);
+
+    private async Task RefreshMapCacheAsync() =>
+        MapCacheStatus = MapCacheText.From(await Task.Run(_tileCache.GetSizeBytes));
+
+    [RelayCommand]
+    private async Task ClearMapCacheAsync()
+    {
+        if (!await Shell.Current.CurrentPage.DisplayAlertAsync(
+                "Harita önbelleği",
+                "Kaydedilen harita görüntüleri silinecek; internet yokken harita görünmez. Sürüş kayıtları silinmez.",
+                "Temizle",
+                "Vazgeç"))
+        {
+            return;
+        }
+
+        await Task.Run(_tileCache.Clear);
+        await RefreshMapCacheAsync();
     }
 
     [RelayCommand]

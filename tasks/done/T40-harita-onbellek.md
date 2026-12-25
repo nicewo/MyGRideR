@@ -27,3 +27,23 @@ Kaynak: `docs/TASKS.md` görev 28. Kapsam daraltıldı: OpenStreetMap karo kulla
 `dotnet build src/MYG.RideR.Mobile/MYG.RideR.Mobile.csproj -f net10.0-android -c Debug --nologo -v q`
 
 Android derlemesi birkaç dakika sürebilir; komuta uzun süre sınırı (10 dk) ver.
+
+
+## Result (2026-12-26 00:30, sonnet)
+Local build: dotnet ok
+
+Files changed:
+- `src/MYG.RideR.Application/Abstractions/IMapTileCache.cs` (yeni)
+- `src/MYG.RideR.Application/Dashboard/MapCacheText.cs` (yeni)
+- `src/MYG.RideR.Infrastructure/Maps/DiskTileCache.cs` (yeni)
+- `src/MYG.RideR.Infrastructure/Maps/TileCacheHandler.cs` (yeni)
+- `src/MYG.RideR.Mobile/Controls/MapStyles.cs`
+- `src/MYG.RideR.Mobile/MauiProgram.cs`
+- `src/MYG.RideR.Mobile/ViewModels/SettingsViewModel.cs`
+- `src/MYG.RideR.Mobile/Views/SettingsPage.xaml`
+- `tests/MYG.RideR.UnitTests/Maps/TileCacheTests.cs` (yeni)
+- `docs/TASKS.md`
+Build/Test: `dotnet test tests/MYG.RideR.UnitTests --nologo -v q`: 282 geçti, 0 hata. `dotnet build src/MYG.RideR.Mobile/MYG.RideR.Mobile.csproj -f net10.0-android -c Debug --nologo -v q`: 0 hata, 6 CA1416 uyarısı (dokunulmayan dosyalarda).
+Remaining (cihazda doğrulanmadı):
+- Mapsui'nin karoları verilen `HttpClient` üzerinden çektiği yalnız kitaplık dokümanına dayanıyor. Telefonda haritayı gezip Ayarlar'da MB değerinin arttığını, sonra uçak modunda haritanın göründüğünü kontrol edin.
+- Uygulama önbellek klasörünü Android, depolama daralınca kendisi boşaltabilir.

@@ -37,7 +37,7 @@ Durum: `bekliyor` / `sürüyor` / `bitti`. Görev bitip build+test geçince sorm
 | 25 | Gösterge düzenleme: Ayarlar'da "Göstergeyi düzenle" listesi (sürükle-bırak yerine yukarı/aşağı, boyut, gizle, varsayılan) | bitti | sonnet | cihazda doğrulanmadı |
 | 26 | Adres arama (Nominatim) + rota (OSRM) haritada + kalan mesafe/süre | bekliyor | kod-yazici + test-yazici | - |
 | 27 | Rota takibi: sıradaki dönüş kartı, rotadan sapınca yeniden hesapla | bekliyor | kod-yazici + test-yazici | - |
-| 28 | Çevrimdışı harita karosu önbelleği (görülen bölge + rota koridoru) | bekliyor | kod-yazici | - |
+| 28 | Harita karoları diskte saklanır (yalnız ekranda görülenler; toplu/önceden indirme yok, OSM kuralı). En az 7 gün, 300 MB sınırı, Ayarlar'da boyut + "Temizle" (`tasks/T40-harita-onbellek.md`) | bitti | sonnet | birim testleri + Android Debug build; cihazda doğrulanmadı |
 | 37 | Sürüşte ekran açık kalsın ("Ekranı açık tut" ayarı) + pil kısıtlaması bilgisi (`tasks/T37-ekran-acik-pil.md`) | bitti | claude | birim testi + Android Debug build; cihazda doğrulanmadı (#1) |
 
 ## Görev detayları
@@ -251,7 +251,7 @@ Sorun (cihaz ekranı): hız göstergesinin üstü (100–140) üst çubuğun alt
 - Konum akışından (`ILiveLocationFeed`) sıradaki manevra (OSRM steps), mesafe, ok ikonu; rotaya en yakın nokta hesabı (Application, testli). 50 m'den fazla ve 10 sn süren sapmada yeniden rota (en fazla 30 sn'de bir).
 
 ### 28 — Çevrimdışı harita
-- Mapsui/BruTile karo önbelleği diske (`FileCache`, uygulama cache dizini, boyut sınırı 300 MB, en eski silinir). Rota çizilince koridor boyunca z12–16 karolarını arka planda önceden indir (Wi-Fi'de). OSM karo kullanım politikasına uygun hız sınırı.
+- Ekranda görülen karolar diske yazılır (`DiskTileCache` + `TileCacheHandler`, uygulama cache dizini, 300 MB, en uzun süredir kullanılmayan silinir). OSM karo kullanım kuralları toplu indirmeyi yasaklıyor: rota boyunca ya da bölge olarak **önceden indirme yapılmaz**.
 
 ### 3 — Küçük bilinen sorunlar
 - `DashboardViewModel`: `RecordButtonText` başlangıç değeri `"BAŞLA"` → `"BAŞLAT"`.

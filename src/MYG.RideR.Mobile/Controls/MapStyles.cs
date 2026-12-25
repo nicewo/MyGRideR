@@ -20,10 +20,15 @@ public static class MapStyles
     public static readonly Color StartGreen = Color.FromArgb(255, 0x35, 0xD0, 0xA6);
     public static readonly Color EndRed = Color.FromArgb(255, 0xFF, 0x4D, 0x4D);
 
+    /// <summary>Client with the disk tile cache; set once at startup by MauiProgram.</summary>
+    public static HttpClient? TileClient { get; set; }
+
     public static TileLayer CreateBaseLayer()
     {
         // CARTO now requires an API key; OSM with an identifying User-Agent, dimmed over the dark background.
-        var osm = Mapsui.Tiling.OpenStreetMap.CreateTileLayer("MYG-RideR/1.0");
+        var osm = Mapsui.Tiling.OpenStreetMap.CreateTileLayer($"MYG-RideR/{AppInfo.VersionString}");
+        if (TileClient is not null)
+            osm = new TileLayer(osm.TileSource, httpClient: TileClient) { Name = osm.Name };
         osm.Opacity = 0.55;
         return osm;
     }
