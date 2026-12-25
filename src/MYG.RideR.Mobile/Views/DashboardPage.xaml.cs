@@ -1,5 +1,6 @@
 using MYG.RideR.Application.Abstractions;
 using MYG.RideR.Application.Dashboard;
+using MYG.RideR.Application.Navigation;
 using MYG.RideR.Mobile.Interfaces;
 using MYG.RideR.Mobile.Services;
 using MYG.RideR.Mobile.ViewModels;
@@ -19,9 +20,15 @@ public partial class DashboardPage : ContentPage
     private bool _windowStopped;
     private IReadOnlyList<DashboardCard> _cards = DashboardCardSettings.Load();
 
-    public DashboardPage(DashboardViewModel viewModel, IErrorReporter errorReporter)
+    private readonly NavigationSession _navigation;
+    private bool _openingSearch;
+
+    public DashboardPage(DashboardViewModel viewModel, IErrorReporter errorReporter, NavigationSession navigation)
     {
         InitializeComponent();
+        _navigation = navigation;
+        MapView.SearchRequested += MapView_SearchRequested;
+        MapView.RouteCloseRequested += MapView_RouteCloseRequested;
         _viewModel = viewModel;
         _errorReporter = errorReporter;
         BindingContext = _viewModel;
@@ -178,6 +185,7 @@ public partial class DashboardPage : ContentPage
     {
         base.OnAppearing();
         ReloadCards();
+        MapView.SetNavigation(_navigation.Route);
         _viewModel.StartClock();
         _viewModel.PositionChanged -= ViewModel_PositionChanged;
         _viewModel.PositionChanged += ViewModel_PositionChanged;
@@ -214,6 +222,34 @@ public partial class DashboardPage : ContentPage
             MapView.ClearApproximate();
         else
             MapView.ShowApproximate(location.Latitude, location.Longitude, location.AccuracyMeters);
+    }
+
+    private async void MapView_SearchRequested(object? sender, EventArgs e)
+    {
+        if (_openingSearch)
+            return;
+
+        _openingSearch = true;
+        try
+        {
+            // Arama sayfası açılınca canlı konum durur; başlangıç noktası burada alınır.
+            _navigation.Origin = _viewModel.GetRouteOrigin();
+            await Shell.Current.GoToAsync(nameof(RouteSearchPage));
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Route search could not be opened: {ex}");
+        }
+        finally
+        {
+            _openingSearch = false;
+        }
+    }
+
+    private void MapView_RouteCloseRequested(object? sender, EventArgs e)
+    {
+        _navigation.Route = null;
+        MapView.SetNavigation(null);
     }
 
     private void WatchWindow(Window? window)

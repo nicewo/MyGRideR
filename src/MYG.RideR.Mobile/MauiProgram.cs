@@ -5,6 +5,8 @@ using MYG.RideR.Application.Abstractions;
 using MYG.RideR.Application.DependencyInjection;
 using MYG.RideR.Infrastructure.DependencyInjection;
 using MYG.RideR.Infrastructure.Maps;
+using MYG.RideR.Infrastructure.Navigation;
+using MYG.RideR.Application.Navigation;
 using MYG.RideR.Mobile.Controls;
 using MYG.RideR.Mobile.Interfaces;
 using MYG.RideR.Mobile.Services;
@@ -34,6 +36,16 @@ public static class MauiProgram
 
         builder.Services
             .AddSingleton<IMapTileCache>(tileCache);
+
+        builder.Services
+            .AddSingleton<INavigationService>(_ => new OsmNavigationService(
+                new HttpClient { Timeout = TimeSpan.FromSeconds(20) },
+                $"MYG-RideR/{AppInfo.VersionString}",
+                () => NavigationSettings.Servers))
+            .AddSingleton<NavigationSession>()
+            .AddTransient<RoutePlanner>()
+            .AddTransient<RouteSearchViewModel>()
+            .AddTransient<RouteSearchPage>();
 
         builder.Services
             .AddApplicationServices()

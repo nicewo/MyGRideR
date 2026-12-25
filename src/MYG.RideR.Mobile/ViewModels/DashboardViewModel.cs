@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using MYG.RideR.Application.Abstractions;
 using MYG.RideR.Application.Dashboard;
 using MYG.RideR.Application.Location;
+using MYG.RideR.Application.Navigation;
 using MYG.RideR.Application.Trips;
 using MYG.RideR.Core.Domain;
 using MYG.RideR.Mobile.Interfaces;
@@ -419,6 +420,10 @@ public partial class DashboardViewModel : ObservableObject
     }
 
     public IReadOnlyList<(double Lat, double Lon)> GetCurrentRoutePoints() => _tripRecorder.GetCurrentRoutePoints();
+
+    /// <summary>Start of a new route: GPS fix, else the approximate position, else null.</summary>
+    public RouteOrigin? GetRouteOrigin() =>
+        RouteOrigin.Select(_gpsStatus.HasFix ? _liveFeed.LatestSample : null, _approximate.Current);
 
     private void ApplyLive(LocationSample sample)
     {

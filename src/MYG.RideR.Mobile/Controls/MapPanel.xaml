@@ -18,7 +18,49 @@
 
             <mapsui:MapControl x:Name="Map" BackgroundColor="{StaticResource MapBackground}" />
 
-            <!--  Üst Bilgi  -->
+            <!--  Üst: rota arama ya da etkin rota kartı  -->
+
+            <Button
+                x:Name="SearchButton"
+                Margin="12"
+                Padding="14,0"
+                BackgroundColor="{StaticResource PanelOverlay}"
+                Clicked="SearchClicked"
+                CornerRadius="22"
+                HeightRequest="44"
+                HorizontalOptions="Start"
+                Text="Nereye?"
+                TextColor="{StaticResource NeonBlue}"
+                VerticalOptions="Start" />
+
+            <Border
+                x:Name="RouteCard"
+                Margin="12"
+                Padding="12,6"
+                BackgroundColor="{StaticResource PanelOverlay}"
+                IsVisible="False"
+                StrokeShape="RoundRectangle 12"
+                StrokeThickness="0"
+                VerticalOptions="Start">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceSm}">
+                    <VerticalStackLayout VerticalOptions="Center">
+                        <Label
+                            x:Name="RouteSummaryLabel"
+                            FontAttributes="Bold"
+                            FontSize="14"
+                            TextColor="{StaticResource TextPrimary}" />
+                        <Label x:Name="RouteDestinationLabel" Style="{StaticResource CaptionLabel}" />
+                    </VerticalStackLayout>
+                    <Button
+                        Grid.Column="1"
+                        Padding="10,0"
+                        Clicked="CloseRouteClicked"
+                        FontSize="12"
+                        HeightRequest="40"
+                        Text="Rotayı kapat"
+                        VerticalOptions="Center" />
+                </Grid>
+            </Border>
 
             
 

@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using MYG.RideR.Application.Abstractions;
 using MYG.RideR.Application.Dashboard;
 using MYG.RideR.Application.Diagnostics;
+using MYG.RideR.Application.Navigation;
 using MYG.RideR.Mobile.Interfaces;
 using MYG.RideR.Mobile.Services;
 
@@ -38,6 +39,43 @@ public sealed partial class SettingsViewModel : ObservableObject
         _updateStatus = appUpdater.StatusText;
         appUpdater.StatusChanged += (_, _) =>
             MainThread.BeginInvokeOnMainThread(() => UpdateStatus = _appUpdater.StatusText);
+    }
+
+    [ObservableProperty]
+    private bool _isAdvancedVisible;
+
+    [ObservableProperty]
+    private string _nominatimUrl = NavigationSettings.Servers.Nominatim;
+
+    [ObservableProperty]
+    private string _osrmUrl = NavigationSettings.Servers.Osrm;
+
+    [ObservableProperty]
+    private string _serverStatus = string.Empty;
+
+    [RelayCommand]
+    private void ToggleAdvanced() => IsAdvancedVisible = !IsAdvancedVisible;
+
+    [RelayCommand]
+    private void SaveServers()
+    {
+        if (!NavigationServers.TryNormalize(NominatimUrl, NavigationServers.DefaultNominatim, out var nominatim)
+            || !NavigationServers.TryNormalize(OsrmUrl, NavigationServers.DefaultOsrm, out var osrm))
+        {
+            ServerStatus = "Adres https:// ile başlamalı. Kaydedilmedi.";
+            return;
+        }
+
+        NavigationSettings.Servers = new NavigationServers(nominatim, osrm);
+        (NominatimUrl, OsrmUrl) = (nominatim, osrm);
+        ServerStatus = "Kaydedildi.";
+    }
+
+    [RelayCommand]
+    private void ResetServers()
+    {
+        (NominatimUrl, OsrmUrl) = (NavigationServers.DefaultNominatim, NavigationServers.DefaultOsrm);
+        SaveServers();
     }
 
     [RelayCommand]

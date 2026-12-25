@@ -16,7 +16,8 @@ public static class MapStyles
 {
     public static readonly Color Background = Color.FromArgb(255, 0x0D, 0x13, 0x1A);
     public static readonly Color RouteColor = Color.FromArgb(255, 255, 138, 0); // #FF8A00
-    public static readonly Color NeonBlue = Color.FromArgb(255, 0, 191, 255);
+    public static readonly Color NavigationColor = Color.FromArgb(255, 0xB5, 0x7B, 0xFF); // planned route
+    public static readonly Color NeonBlue =Color.FromArgb(255, 0, 191, 255);
     public static readonly Color StartGreen = Color.FromArgb(255, 0x35, 0xD0, 0xA6);
     public static readonly Color EndRed = Color.FromArgb(255, 0xFF, 0x4D, 0x4D);
 
@@ -39,7 +40,10 @@ public static class MapStyles
         return new MPoint(x, y);
     }
 
-    public static IFeature? CreateRoute(IReadOnlyList<(double Lat, double Lon)> points)
+    public static IFeature? CreateRoute(
+        IReadOnlyList<(double Lat, double Lon)> points,
+        Color? color = null,
+        double width = 4)
     {
         if (points.Count < 2)
             return null;
@@ -53,7 +57,7 @@ public static class MapStyles
             .ToArray();
 
         var feature = new GeometryFeature(new LineString(coordinates));
-        feature.Styles.Add(new VectorStyle { Line = new Pen(RouteColor, 4) });
+        feature.Styles.Add(new VectorStyle { Line = new Pen(color ?? RouteColor, width) });
         return feature;
     }
 

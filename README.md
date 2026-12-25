@@ -28,6 +28,7 @@
 - Rename and delete saved trips from the trip list (not verified on a device, donanimda dogrulanmadi)
 - Spoken speed-limit alert (Turkish TTS, limit 30-200 km/h, off by default); it works only while the location feed is running and is **not verified on a device (donanimda dogrulanmadi)**
 - Approximate (network/fused) position on the dashboard map until GPS has a fix; never recorded (not verified on a device, donanimda dogrulanmadi)
+- Address search ("Nereye?" on the map, Nominatim) and route line with distance and estimated time (OSRM). The query and your position are sent to those servers only when you search; server addresses can be changed under Ayarlar > Gelişmiş (https only). Not verified on a device (donanimda dogrulanmadi)
 - Reusable speed gauge, map panel, status bar, statistic cards, and bottom toolbar
 - Dark-first design tokens for colors, typography, and spacing
 - MVVM view models and dependency injection setup
@@ -89,7 +90,7 @@ Platform builds may require platform-specific workloads, SDKs, signing configura
 
 Done: real GPS acquisition, map rendering, trip recording and persistence (SQLite), statistics derived from recorded trips, GPX 1.1 export/share, trip detail page, and an Android foreground service for recording with the screen off.
 
-Pending (see [docs/TASKS.md](docs/TASKS.md)): trip list grouping, weekly/monthly statistics, customizable dashboard widgets, address search and routing, turn-by-turn guidance, and offline map tiles. See [docs/Roadmap.md](docs/Roadmap.md) for the project roadmap.
+Pending (see [docs/TASKS.md](docs/TASKS.md)): trip list grouping, weekly/monthly statistics, customizable dashboard widgets, turn-by-turn guidance, and offline map tiles. See [docs/Roadmap.md](docs/Roadmap.md) for the project roadmap.
 
 ## Privacy note
 

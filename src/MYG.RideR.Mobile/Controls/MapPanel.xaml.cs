@@ -4,6 +4,7 @@ using Mapsui.Projections;
 using Mapsui.Nts;
 using Mapsui.Styles;
 using Mapsui.Tiling.Layers;
+using MYG.RideR.Application.Navigation;
 using NetTopologySuite.Geometries;
 using Brush = Mapsui.Styles.Brush;
 using Color = Mapsui.Styles.Color;
@@ -15,6 +16,8 @@ public partial class MapPanel : ContentView
 {
     private const double InitialResolution = 4;
 
+    private readonly MemoryLayer _navigationLayer;
+    private ActiveRoute? _navigation;
     private readonly MemoryLayer _routeLayer;
     private readonly MemoryLayer _positionLayer;
     private bool _follow = true;
@@ -32,6 +35,9 @@ public partial class MapPanel : ContentView
         Map.Map.BackColor = MapStyles.Background; // MapBackground; shows through the dimmed tiles
         Map.Map.Layers.Add(MapStyles.CreateBaseLayer());
 
+        // Added first so the recorded line is drawn over the planned one.
+        _navigationLayer = new MemoryLayer { Name = "Navigation", Style = null };
+        Map.Map.Layers.Add(_navigationLayer);
         _routeLayer = new MemoryLayer { Name = "Route", Style = null };
         _positionLayer = new MemoryLayer { Name = "Position", Style = null };
         Map.Map.Layers.Add(_routeLayer);
@@ -80,7 +86,8 @@ public partial class MapPanel : ContentView
     /// <summary>Faded marker and accuracy circle, shown while there is no GPS fix.</summary>
     public void ShowApproximate(double lat, double lon, double accuracyMeters)
     {
-        if (_approximate is null)
+        // While a planned route is shown the view is not pulled away from it.
+        if (_approximate is null && _navigation is null)
             _follow = true;
         _approximate = (lat, lon);
 
@@ -117,6 +124,54 @@ public partial class MapPanel : ContentView
         _routeLayer.Features = route is null ? [] : [route];
         _routeLayer.DataHasChanged();
     }
+
+    public event EventHandler? SearchRequested;
+
+    public event EventHandler? RouteCloseRequested;
+
+    /// <summary>Shows or removes the planned route; a new route is zoomed to as a whole.</summary>
+    public void SetNavigation(ActiveRoute? route)
+    {
+        SearchButton.IsVisible = route is null;
+        RouteCard.IsVisible = route is not null;
+        if (ReferenceEquals(route, _navigation))
+            return;
+
+        _navigation = route;
+        var feature = route is null
+            ? null
+            : MapStyles.CreateRoute(
+                route.Route.Points.Select(p => (p.Latitude, p.Longitude)).ToList(),
+                MapStyles.NavigationColor,
+                6);
+        _navigationLayer.Features = feature is null ? [] : [feature];
+        _navigationLayer.DataHasChanged();
+
+        if (route is null)
+            return;
+
+        RouteSummaryLabel.Text = RouteText.Summary(route);
+        RouteDestinationLabel.Text = route.Destination;
+
+        if (feature?.Extent is { } extent)
+        {
+            _follow = false;
+            _programmatic = true;
+            try
+            {
+                var margin = Math.Max(100, Math.Max(extent.Width, extent.Height) * 0.2);
+                Map.Map.Navigator.ZoomToBox(extent.Grow(margin));
+            }
+            finally
+            {
+                _programmatic = false;
+            }
+        }
+    }
+
+    private void SearchClicked(object? sender, EventArgs e) => SearchRequested?.Invoke(this, EventArgs.Empty);
+
+    private void CloseRouteClicked(object? sender, EventArgs e) => RouteCloseRequested?.Invoke(this, EventArgs.Empty);
 
     private void Center(MPoint point, double? resolution, bool zoom)
     {

@@ -29,3 +29,20 @@ Kaynak: `docs/TASKS.md` görev 26.
 `dotnet build src/MYG.RideR.Mobile/MYG.RideR.Mobile.csproj -f net10.0-android -c Debug --nologo -v q`
 
 Android derlemesi birkaç dakika sürebilir; komuta uzun süre sınırı (10 dk) ver.
+
+
+## Result (2026-12-26 00:35, sonnet)
+Local build: dotnet ok
+
+Address search and route drawing are in place, and both verify commands pass. Nothing has been tried on the phone (donanimda dogrulanmadi), and nothing is committed or pushed.
+- **Flow:** "Nereye?" on the map opens the search page. Picking a result draws a purple route, separate from the orange recording line, with a card showing distance, estimated time and "Rotayı kapat".
+- **Servers:** search and routing only send data when you press "Ara" (or the keyboard's search key) or pick a result. Server addresses are under Ayarlar > Gelişmiş, https only.
+- **Start point:** it is taken when you press "Nereye?". If there is no GPS or approximate position yet, you have to go back, wait for one and open the search again.
+- **Limits:** the route is kept in memory only, so closing the app clears it. If the map card is hidden in the dashboard layout, the "Nereye?" button is hidden with it.
+STATUS: SUCCESS
+Files changed:
+- New: `src/MYG.RideR.Application/Abstractions/INavigationService.cs`, `src/MYG.RideR.Application/Navigation/` (7 files), `src/MYG.RideR.Infrastructure/Navigation/` (2 files)
+- New: `src/MYG.RideR.Mobile/Services/NavigationSettings.cs`, `ViewModels/RouteSearchViewModel.cs`, `Views/RouteSearchPage.xaml` and `.xaml.cs`, `tests/MYG.RideR.UnitTests/Navigation/` (3 files)
+- Modified: `MauiProgram.cs`, `AppShell.xaml.cs`, `Controls/MapPanel.xaml` and `.xaml.cs`, `Controls/MapStyles.cs`, `ViewModels/DashboardViewModel.cs`, `ViewModels/SettingsViewModel.cs`, `Views/DashboardPage.xaml.cs`, `Views/SettingsPage.xaml`, `README.md`, `docs/TASKS.md`
+Build/Test: `dotnet test tests/MYG.RideR.UnitTests --nologo -v q`: 315 passed, 0 failed. `dotnet build src/MYG.RideR.Mobile/MYG.RideR.Mobile.csproj -f net10.0-android -c Debug --nologo -v q`: succeeded, 0 errors, 6 CA1416 warnings in files this task did not touch.
+Remaining: on-device check (donanimda dogrulanmadi): search and route against the live servers, the offline message, and the card and button layout in portrait and landscape.

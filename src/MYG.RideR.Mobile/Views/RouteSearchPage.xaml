@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="MYG.RideR.Mobile.Views.RouteSearchPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:navigation="clr-namespace:MYG.RideR.Application.Navigation;assembly=MYG.RideR.Application"
+    xmlns:viewModels="clr-namespace:MYG.RideR.Mobile.ViewModels"
+    x:DataType="viewModels:RouteSearchViewModel"
+    Title="Nereye?">
+    <Grid
+        Padding="{StaticResource PagePadding}"
+        RowDefinitions="Auto,Auto,Auto,*"
+        RowSpacing="{StaticResource SpaceSm}">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceSm}">
+            <Entry
+                x:Name="QueryEntry"
+                Placeholder="Adres ya da yer adı"
+                PlaceholderColor="{StaticResource TextMuted}"
+                ReturnCommand="{Binding SearchCommand}"
+                ReturnType="Search"
+                Text="{Binding Query}"
+                TextColor="{StaticResource TextPrimary}" />
+            <Button
+                Grid.Column="1"
+                Clicked="SearchClicked"
+                IsEnabled="{Binding IsIdle}"
+                Text="Ara" />
+        </Grid>
+        <Label
+            Grid.Row="1"
+            LineBreakMode="WordWrap"
+            Style="{StaticResource CaptionLabel}"
+            Text="{Binding PrivacyNotice}" />
+        <Grid Grid.Row="2" ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpaceSm}">
+            <ActivityIndicator
+                IsRunning="{Binding IsBusy}"
+                IsVisible="{Binding IsBusy}"
+                Color="{StaticResource Accent}" />
+            <Label
+                Grid.Column="1"
+                LineBreakMode="WordWrap"
+                Text="{Binding Message}"
+                TextColor="{StaticResource Warning}"
+                VerticalOptions="Center" />
+        </Grid>
+        <CollectionView
+            Grid.Row="3"
+            ItemsSource="{Binding Results}"
+            SelectionChanged="ResultSelected"
+            SelectionMode="Single">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout ItemSpacing="8" Orientation="Vertical" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="navigation:PlaceResult">
+                    <Border Style="{StaticResource CardStyle}">
+                        <VerticalStackLayout Spacing="{StaticResource SpaceXs}">
+                            <Label Style="{StaticResource WidgetTitleLabel}" Text="{Binding Name}" TextColor="{StaticResource TextPrimary}" />
+                            <Label
+                                LineBreakMode="WordWrap"
+                                MaxLines="2"
+                                Style="{StaticResource CaptionLabel}"
+                                Text="{Binding Address}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

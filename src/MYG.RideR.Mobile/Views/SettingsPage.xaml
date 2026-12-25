@@ -113,6 +113,22 @@
                 </HorizontalStackLayout>
             </VerticalStackLayout>
         </Border>
+        <Border Style="{StaticResource CardStyle}">
+            <VerticalStackLayout Spacing="{StaticResource SpaceMd}">
+                <Button Command="{Binding ToggleAdvancedCommand}" Text="Gelişmiş" HorizontalOptions="Center" />
+                <VerticalStackLayout Spacing="{StaticResource SpaceMd}" IsVisible="{Binding IsAdvancedVisible}">
+                    <Label Style="{StaticResource CaptionLabel}" Text="Adres arama sunucusu (Nominatim)" />
+                    <Entry Keyboard="Url" Text="{Binding NominatimUrl}" TextColor="{StaticResource TextPrimary}" />
+                    <Label Style="{StaticResource CaptionLabel}" Text="Rota sunucusu (OSRM)" />
+                    <Entry Keyboard="Url" Text="{Binding OsrmUrl}" TextColor="{StaticResource TextPrimary}" />
+                    <HorizontalStackLayout Spacing="{StaticResource SpaceMd}" HorizontalOptions="Center">
+                        <Button Command="{Binding SaveServersCommand}" Text="Kaydet" />
+                        <Button Command="{Binding ResetServersCommand}" Text="Varsayılan" />
+                    </HorizontalStackLayout>
+                    <Label Style="{StaticResource CaptionLabel}" Text="{Binding ServerStatus}" HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </Border>
     </VerticalStackLayout>
     </ScrollView>
 </ContentPage>
