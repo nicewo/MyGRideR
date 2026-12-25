@@ -17,6 +17,9 @@ public partial class DashboardViewModel : ObservableObject
     private readonly ICrashLog _crashLog;
     private readonly IGnssStatusService _gnss;
     private readonly ITripRepository _tripRepository;
+    private readonly ILocationAvailability _locationAvailability;
+    private readonly GpsStatusTracker _gpsStatus;
+    private bool _liveWanted;
     private bool _liveAcquired;
     private double? _lastCourse;
     private readonly SemaphoreSlim _liveGate = new(1, 1);
@@ -35,10 +38,10 @@ public partial class DashboardViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(GpsSummaryText))]
-    public partial string GpsStatus { get; private set; } = "GPS yok";
+    public partial string GpsStatus { get; private set; } = "Uydu aranıyor";
 
     [ObservableProperty]
-    public partial Color GpsQualityColor { get; private set; } = ThemeColor("Danger", "#F36B7F");
+    public partial Color GpsQualityColor { get; private set; } = ThemeColor("Warning", "#F4B860");
 
     public string GpsSummaryText => $"{GpsStatus} · {SatelliteText} · {AccuracyText}";
 
@@ -99,8 +102,11 @@ public partial class DashboardViewModel : ObservableObject
         TimeProvider timeProvider,
         ICrashLog crashLog,
         IGnssStatusService gnss,
-        ITripRepository tripRepository)
+        ITripRepository tripRepository,
+        ILocationAvailability locationAvailability)
     {
+        _locationAvailability = locationAvailability;
+        _gpsStatus = new GpsStatusTracker(timeProvider);
         _tripRepository = tripRepository;
         _gnss = gnss;
         _crashLog = crashLog;
@@ -131,6 +137,7 @@ public partial class DashboardViewModel : ObservableObject
             ClockShort = now.ToString("HH:mm");
             DateText = FormatDate(now);
             Refresh();
+            _ = UpdateGpsStateAsync();
         });
     }
 
@@ -254,12 +261,20 @@ public partial class DashboardViewModel : ObservableObject
     private static string FormatSpan(TimeSpan span) =>
         span.ToString(span.TotalHours >= 1 ? @"hh\:mm\:ss" : @"mm\:ss");
 
-    public async Task StartLiveAsync()
+    public Task StartLiveAsync()
+    {
+        _liveWanted = true;
+        _gpsStatus.RestartSearch();
+        ApplyGpsStatus();
+        return AcquireLiveAsync();
+    }
+
+    private async Task AcquireLiveAsync()
     {
         await _liveGate.WaitAsync();
         try
         {
-            if (_liveAcquired)
+            if (_liveAcquired || !_liveWanted)
             {
                 return;
             }
@@ -281,6 +296,7 @@ public partial class DashboardViewModel : ObservableObject
                 _gnss.StatusChanged -= Gnss_StatusChanged;
                 _gnss.StatusChanged += Gnss_StatusChanged;
                 _gnss.Start();
+                _gpsStatus.SetBlockReason(GpsBlockReason.None);
                 if (_liveFeed.LatestSample is { } latest)
                 {
                     ApplyLive(latest);
@@ -289,8 +305,10 @@ public partial class DashboardViewModel : ObservableObject
             else
             {
                 _liveFeed.SampleReceived -= LiveFeed_SampleReceived;
-                ApplyQuality(GpsQuality.NoFix);
+                _gpsStatus.SetBlockReason(await GetBlockReasonAsync());
             }
+
+            ApplyGpsStatus();
         }
         finally
         {
@@ -300,6 +318,7 @@ public partial class DashboardViewModel : ObservableObject
 
     public async Task StopLiveAsync()
     {
+        _liveWanted = false;
         await _liveGate.WaitAsync();
         try
         {
@@ -352,27 +371,54 @@ public partial class DashboardViewModel : ObservableObject
 
         HeadingText = LiveReadout.HeadingText(_lastCourse);
         AccuracyText = LiveReadout.AccuracyText(sample.AccuracyMeters);
-        ApplyQuality(LiveReadout.GpsQuality(sample.AccuracyMeters));
+        _gpsStatus.ReportSample(LiveReadout.GpsQuality(sample.AccuracyMeters));
+        ApplyGpsStatus();
         PositionChanged?.Invoke(sample.Latitude, sample.Longitude, _lastCourse);
         Refresh();
     }
 
-    private void ApplyQuality(GpsQuality quality)
+    private async Task<GpsBlockReason> GetBlockReasonAsync()
     {
-        GpsStatus = quality switch
+        if (!await _locationAvailability.IsPermissionGrantedAsync())
+            return GpsBlockReason.PermissionDenied;
+
+        return _locationAvailability.IsProviderEnabled() ? GpsBlockReason.None : GpsBlockReason.LocationOff;
+    }
+
+    // Runs once a second from the clock: notices a lost fix, location switched off/on and a later permission grant.
+    private async Task UpdateGpsStateAsync()
+    {
+        try
         {
-            GpsQuality.Good => "GPS iyi",
-            GpsQuality.Fair or GpsQuality.Poor => "GPS zayıf",
-            _ => "GPS yok"
-        };
-        GpsQualityColor = quality switch
+            // Skipped while a start or stop is in progress (possibly waiting for the permission dialog).
+            if (_liveWanted && _liveGate.CurrentCount > 0)
+            {
+                var reason = await GetBlockReasonAsync();
+                _gpsStatus.SetBlockReason(reason);
+                if (!_liveAcquired && reason == GpsBlockReason.None)
+                    await AcquireLiveAsync();
+            }
+
+            ApplyGpsStatus();
+        }
+        catch (Exception ex)
         {
-            GpsQuality.Good => ThemeColor("Success", "#00D26A"),
-            GpsQuality.Fair or GpsQuality.Poor => ThemeColor("Warning", "#F4B860"),
+            System.Diagnostics.Debug.WriteLine(ex);
+        }
+    }
+
+    private void ApplyGpsStatus()
+    {
+        var display = _gpsStatus.Evaluate();
+        GpsStatus = display.Text;
+        GpsQualityColor = display.Level switch
+        {
+            GpsStatusLevel.Good => ThemeColor("Success", "#00D26A"),
+            GpsStatusLevel.Warning => ThemeColor("Warning", "#F4B860"),
             _ => ThemeColor("Danger", "#F36B7F")
         };
 
-        if (quality == GpsQuality.NoFix)
+        if (!_gpsStatus.HasFix)
         {
             AccuracyText = LiveReadout.AccuracyText(null);
         }

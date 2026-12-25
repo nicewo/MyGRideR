@@ -35,7 +35,9 @@
             <Label
                 FontAttributes="Bold"
                 FontSize="12"
-                LineBreakMode="NoWrap"
+                HorizontalTextAlignment="Center"
+                LineBreakMode="WordWrap"
+                MaxLines="2"
                 Text="{Binding GpsSummaryText, Source={x:Reference Root}}"
                 TextColor="{Binding GpsQualityColor, Source={x:Reference Root}}"
                 VerticalOptions="Center" />

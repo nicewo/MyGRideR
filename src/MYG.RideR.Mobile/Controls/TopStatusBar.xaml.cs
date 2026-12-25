@@ -5,7 +5,7 @@ namespace MYG.RideR.Mobile.Controls;
 public partial class TopStatusBar : ContentView
 {
     public static readonly BindableProperty GpsSummaryTextProperty =
-        BindableProperty.Create(nameof(GpsSummaryText), typeof(string), typeof(TopStatusBar), "GPS yok · -- · ±--");
+        BindableProperty.Create(nameof(GpsSummaryText), typeof(string), typeof(TopStatusBar), "Uydu aranıyor · -- · ±--");
 
     public static readonly BindableProperty GpsQualityColorProperty =
         BindableProperty.Create(nameof(GpsQualityColor), typeof(Color), typeof(TopStatusBar), Colors.Gray);

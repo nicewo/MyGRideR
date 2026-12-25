@@ -52,6 +52,11 @@ public static class MauiProgram
         builder.Services.AddSingleton<ILocationService, MauiLocationService>();
 #endif
 #if ANDROID
+        builder.Services.AddSingleton<ILocationAvailability, MYG.RideR.Mobile.Platforms.Android.Services.AndroidLocationAvailability>();
+#else
+        builder.Services.AddSingleton<ILocationAvailability, MauiLocationAvailability>();
+#endif
+#if ANDROID
         builder.Services.AddSingleton<IRecordingKeepAlive, MYG.RideR.Mobile.Platforms.Android.Services.AndroidRecordingKeepAlive>();
 #else
         builder.Services.AddSingleton<IRecordingKeepAlive, NoOpRecordingKeepAlive>();
