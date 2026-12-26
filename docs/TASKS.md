@@ -3,7 +3,7 @@
 Opus planlar ve görevleri buraya yazar; ucuz ajanlar uygular; her görevden sonra build+test çalışır ve sonuç buraya işlenir.
 Durum: `bekliyor` / `sürüyor` / `bitti`. Görev bitip build+test geçince sormadan commit + push. Kilometre taşında `/cost`.
 
-**Kalan sıra:** 27. Referans: "Hız Göstergesi" uygulaması (Sayaç/Dijital/Harita sekmeleri, 4'lü istatistik, kilometre sayacı, koyu harita).
+**Kalan sıra:** 29–35 (grup sürüşü). Referans: "Hız Göstergesi" uygulaması (Sayaç/Dijital/Harita sekmeleri, 4'lü istatistik, kilometre sayacı, koyu harita).
 
 **Bitenler:** 0–23 (1 hariç: cihaz doğrulaması, en sona ertelendi). Cihaz doğrulaması bekleyen işler "cihazda doğrulanmadı" olarak işaretli.
 
@@ -38,6 +38,13 @@ Durum: `bekliyor` / `sürüyor` / `bitti`. Görev bitip build+test geçince sorm
 | 26 | Adres arama (Nominatim) + rota (OSRM) haritada + toplam mesafe/tahmini süre (`tasks/T41-adres-rota.md`; kalan mesafe #27 ile) | bitti | sonnet | birim testleri; cihazda doğrulanmadı |
 | 27 | Rota takibi: sıradaki dönüş kartı, sesli dönüş uyarısı, rotadan sapınca yeniden hesapla (`tasks/T42-rota-takip.md`) | bitti | sonnet | birim testleri; cihazda doğrulanmadı |
 | 28 | Harita karoları diskte saklanır (yalnız ekranda görülenler; toplu/önceden indirme yok, OSM kuralı). En az 7 gün, 300 MB sınırı, Ayarlar'da boyut + "Temizle" (`tasks/T40-harita-onbellek.md`) | bitti | sonnet | birim testleri + Android Debug build; cihazda doğrulanmadı |
+| 29 | Grup sürüşü: modeller, protokol, hesaplar (`docs/GroupRide.md`, `tasks/T43-grup-cekirdek.md`) | bekliyor | sonnet | - |
+| 30 | Grup sürüşü: Cloudflare röle (`server/relay`) (`docs/GroupRide.md`, `tasks/T44-grup-role.md`) | bekliyor | sonnet | - |
+| 31 | Grup sürüşü: röle istemcisi ve servis (`docs/GroupRide.md`, `tasks/T45-grup-istemci.md`) | bekliyor | sonnet | - |
+| 32 | Grup sürüşü: ekran kapalıyken paylaşım (`docs/GroupRide.md`, `tasks/T46-grup-arkaplan.md`) | bekliyor | sonnet | - |
+| 33 | Grup sürüşü: grup ekranı (`docs/GroupRide.md`, `tasks/T47-grup-ekrani.md`) | bekliyor | sonnet | - |
+| 34 | Grup sürüşü: üyeler haritada (`docs/GroupRide.md`, `tasks/T48-grup-harita.md`) | bekliyor | sonnet | - |
+| 35 | Grup sürüşü: uçtan uca test (`docs/GroupRide.md`, `tasks/T49-grup-uctan-uca.md`) | bekliyor | sonnet | - |
 | 37 | Sürüşte ekran açık kalsın ("Ekranı açık tut" ayarı) + pil kısıtlaması bilgisi (`tasks/T37-ekran-acik-pil.md`) | bitti | claude | birim testi + Android Debug build; cihazda doğrulanmadı (#1) |
 
 ## Görev detayları

@@ -21,3 +21,5 @@ artifacts/
 local.properties
 
 logs/
+node_modules/
+.wrangler/
