@@ -18,12 +18,14 @@ public sealed class AndroidBatteryOptimization : IBatteryOptimization
         }
     }
 
-    // Yalnızca listeyi açar; REQUEST_IGNORE_BATTERY_OPTIMIZATIONS izni istemez.
+    // Uygulamanın kendi sayfasını açar (genel listede TECNO/HiOS uygulamayı göstermiyor); REQUEST_IGNORE_BATTERY_OPTIMIZATIONS izni istemez.
     public bool OpenSettings()
     {
         try
         {
-            var intent = new Intent(global::Android.Provider.Settings.ActionIgnoreBatteryOptimizationSettings);
+            var intent = new Intent(
+                global::Android.Provider.Settings.ActionApplicationDetailsSettings,
+                global::Android.Net.Uri.Parse("package:" + Platform.AppContext.PackageName));
             intent.AddFlags(ActivityFlags.NewTask);
             Platform.AppContext.StartActivity(intent);
             return true;

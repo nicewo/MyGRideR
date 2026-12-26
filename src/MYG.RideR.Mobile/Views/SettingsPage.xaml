@@ -72,6 +72,8 @@
                         IsVisible="{Binding IsBatteryRestricted}"
                         Text="Pil ayarlarını aç"
                         HorizontalOptions="Center" />
+                    <Label Style="{StaticResource CaptionLabel}" IsVisible="{Binding IsBatteryRestricted}" LineBreakMode="WordWrap"
+                           Text="Açılan sayfada: Batarya / Pil → Arka planda kullanıma izin verin → Kısıtlanmamış" />
                 </VerticalStackLayout>
             </VerticalStackLayout>
         </Border>
