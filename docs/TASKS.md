@@ -41,7 +41,7 @@ Durum: `bekliyor` / `sürüyor` / `bitti`. Görev bitip build+test geçince sorm
 | 29 | Grup sürüşü: modeller, protokol, hesaplar (`docs/GroupRide.md`, `tasks/T43-grup-cekirdek.md`) | bitti | sonnet | birim testleri geçti; yalnız saf kod (ağ/arayüz yok), cihazda doğrulanmadı |
 | 30 | Grup sürüşü: Cloudflare röle (`server/relay`) (`docs/GroupRide.md`, `tasks/T44-grup-role.md`) | bitti | sonnet | `npm test` (tip denetimi, birim, yerel `wrangler dev` uçtan uca) geçti; yayınlanmadı, gerçek Cloudflare'de ve telefonda doğrulanmadı |
 | 31 | Grup sürüşü: röle istemcisi ve servis (`docs/GroupRide.md`, `tasks/T45-grup-istemci.md`) | bitti | sonnet | birim testleri (sahte röle + yerel soket, 460/460) geçti; gerçek röleyle ve telefonda doğrulanmadı |
-| 32 | Grup sürüşü: ekran kapalıyken paylaşım (`docs/GroupRide.md`, `tasks/T46-grup-arkaplan.md`) | bekliyor | sonnet | - |
+| 32 | Grup sürüşü: ekran kapalıyken paylaşım (`docs/GroupRide.md`, `tasks/T46-grup-arkaplan.md`) | bitti | sonnet | birim testleri + Android Debug build; cihazda doğrulanmadı (ekran kapalı paylaşım, bildirim yazısı, servis başlatma reddi) |
 | 33 | Grup sürüşü: grup ekranı (`docs/GroupRide.md`, `tasks/T47-grup-ekrani.md`) | bekliyor | sonnet | - |
 | 34 | Grup sürüşü: üyeler haritada (`docs/GroupRide.md`, `tasks/T48-grup-harita.md`) | bekliyor | sonnet | - |
 | 35 | Grup sürüşü: uçtan uca test (`docs/GroupRide.md`, `tasks/T49-grup-uctan-uca.md`) | bekliyor | sonnet | - |

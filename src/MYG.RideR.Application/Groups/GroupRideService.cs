@@ -20,6 +20,7 @@ public sealed class GroupRideService : IGroupRideService
     private readonly GroupRelayOptions _options;
     private readonly TimeProvider _time;
     private readonly Func<double> _random;
+    private readonly IGroupKeepAlive _keepAlive;
 
     // _gate serialises the public operations; _lock guards the fields and is never held across an await.
     private readonly SemaphoreSlim _gate = new(1, 1);
@@ -35,8 +36,10 @@ public sealed class GroupRideService : IGroupRideService
         IGroupRelayClient relay,
         GroupRelayOptions options,
         TimeProvider time,
+        IGroupKeepAlive keepAlive,
         Func<double>? random = null)
     {
+        _keepAlive = keepAlive;
         _feed = feed;
         _relay = relay;
         _options = options;
@@ -103,6 +106,18 @@ public sealed class GroupRideService : IGroupRideService
                 return GroupProblem.LocationUnavailable;
             }
 
+            // After the feed: a location service needs the permission already granted. The user has just
+            // pressed the button, so the app is in front; reconnecting never comes through here.
+            try
+            {
+                await _keepAlive.StartAsync(CancellationToken.None);
+            }
+            catch (Exception)
+            {
+                await ReleaseFeedAsync();
+                return GroupProblem.BackgroundUnavailable;
+            }
+
             var started = false;
             lock (_lock)
             {
@@ -119,7 +134,7 @@ public sealed class GroupRideService : IGroupRideService
 
             if (!started)
             {
-                await ReleaseFeedAsync();
+                await ReleaseSharingAsync();
                 return GroupProblem.NotInGroup;
             }
 
@@ -149,7 +164,7 @@ public sealed class GroupRideService : IGroupRideService
                 session.Signal();
             }
 
-            await ReleaseFeedAsync();
+            await ReleaseSharingAsync();
             RaiseChanged();
         }
         finally
@@ -262,7 +277,7 @@ public sealed class GroupRideService : IGroupRideService
         await CloseRelayAsync();
 
         if (release)
-            await ReleaseFeedAsync();
+            await ReleaseSharingAsync();
 
         lock (_lock)
         {
@@ -439,7 +454,7 @@ public sealed class GroupRideService : IGroupRideService
 
         await CloseRelayAsync();
         if (release)
-            await ReleaseFeedAsync();
+            await ReleaseSharingAsync();
 
         RaiseChanged();
         session.FirstResult.TrySetResult(problem);
@@ -543,6 +558,21 @@ public sealed class GroupRideService : IGroupRideService
         catch (Exception)
         {
             // Nothing to do with a connection that cannot even be closed.
+        }
+    }
+
+    // Gives back both things that sharing holds: the location and the background service.
+    private async Task ReleaseSharingAsync()
+    {
+        await ReleaseFeedAsync();
+
+        try
+        {
+            await _keepAlive.StopAsync(CancellationToken.None);
+        }
+        catch (Exception)
+        {
+            // Must not break the caller; the coordinator has already dropped this reason.
         }
     }
 

@@ -12,12 +12,63 @@ public class GroupRideServiceTests
     private readonly FakeFeed _feed = new();
     private readonly FakeRelay _relay = new();
     private readonly ManualTimeProvider _time = new();
+    private readonly FakeKeepAlive _keepAlive = new();
     private readonly GroupRideService _service;
 
     public GroupRideServiceTests()
     {
         _service = new GroupRideService(
-            _feed, _relay, new GroupRelayOptions { Address = "https://relay.example" }, _time, () => 0.5);
+            _feed, _relay, new GroupRelayOptions { Address = "https://relay.example" }, _time, _keepAlive, () => 0.5);
+    }
+
+    [Fact]
+    public async Task KeepAlive_FollowsSharing_AndNotReconnecting()
+    {
+        await Join();
+        Assert.Equal(0, _keepAlive.Started);
+
+        await _service.StartSharingAsync();
+        _relay.Drop();
+        await Until(() => _time.HasTimer(2));
+        _time.Advance(2);
+        await Until(() => _service.Current.Status == GroupStatus.Connected);
+        Assert.Equal((1, 0), (_keepAlive.Started, _keepAlive.Stopped));
+
+        await _service.StopSharingAsync();
+        await _service.StopSharingAsync();
+        Assert.Equal((1, 1), (_keepAlive.Started, _keepAlive.Stopped));
+
+        await _service.StartSharingAsync();
+        await _service.LeaveAsync();
+        Assert.Equal((2, 2), (_keepAlive.Started, _keepAlive.Stopped));
+    }
+
+    [Fact]
+    public async Task KeepAlive_StopsWhenTheGroupEnds()
+    {
+        await Join();
+        await _service.StartSharingAsync();
+
+        _relay.Receive("""{"t":"end"}""");
+
+        await Until(() => _keepAlive.Stopped == 1);
+        await _service.LeaveAsync();
+        Assert.Equal(1, _keepAlive.Stopped);
+    }
+
+    [Fact]
+    public async Task Sharing_IsRefusedWhenTheBackgroundServiceCannotStart()
+    {
+        await Join();
+        _keepAlive.Fail = true;
+
+        Assert.Equal(GroupProblem.BackgroundUnavailable, await _service.StartSharingAsync());
+
+        Assert.False(_service.Current.IsSharing);
+        Assert.Equal((1, 1), (_feed.Acquired, _feed.Released));
+        _feed.Emit(Sample(39));
+        await Settle();
+        Assert.Empty(_relay.Of("loc"));
     }
 
     private static string Welcome(string members = "") => $$"""{"t":"welcome","exp":1900000000,"m":[{{members}}]}""";
@@ -285,6 +336,27 @@ public class GroupRideServiceTests
     [InlineData("http://127.0.0.1:8787", true)]
     public void Options_AcceptOnlySafeAddresses(string address, bool enabled) =>
         Assert.Equal(enabled, new GroupRelayOptions { Address = address }.IsEnabled);
+
+    private sealed class FakeKeepAlive : IGroupKeepAlive
+    {
+        public bool Fail { get; set; }
+        public int Started { get; private set; }
+        public int Stopped { get; private set; }
+
+        public Task StartAsync(CancellationToken ct = default)
+        {
+            if (Fail)
+                throw new InvalidOperationException();
+            Started++;
+            return Task.CompletedTask;
+        }
+
+        public Task StopAsync(CancellationToken ct = default)
+        {
+            Stopped++;
+            return Task.CompletedTask;
+        }
+    }
 
     private sealed class FakeFeed : ILiveLocationFeed
     {

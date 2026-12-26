@@ -11,6 +11,9 @@ public static class ApplicationServiceCollectionExtensions
     {
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<ILiveLocationFeed, LiveLocationFeed>();
+        services.AddSingleton<KeepAlive.KeepAliveCoordinator>();
+        services.AddSingleton<IRecordingKeepAlive>(sp => sp.GetRequiredService<KeepAlive.KeepAliveCoordinator>());
+        services.AddSingleton<IGroupKeepAlive>(sp => sp.GetRequiredService<KeepAlive.KeepAliveCoordinator>());
         services.AddSingleton<ITripRecorder, TripRecorder>();
         services.AddSingleton<TripDeleter>();
         services.AddSingleton<Groups.GroupRelayOptions>();

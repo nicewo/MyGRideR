@@ -22,6 +22,7 @@ public enum GroupProblem
     UpdateRequired,
     Rejected,
     LocationUnavailable,
+    BackgroundUnavailable,
     InvalidCode,
     InvalidNickname,
     NotInGroup
@@ -49,7 +50,9 @@ public static class GroupProblemText
         GroupProblem.NoInternet => "İnternet bağlantısı yok ya da sunucuya ulaşılamıyor.",
         GroupProblem.UpdateRequired => "Grup sürüşü için uygulamayı güncelleyin.",
         GroupProblem.LocationUnavailable => "Konum alınamadı; paylaşım açılmadı.",
-        GroupProblem.InvalidCode => "Davet kodu geçersiz.",
+        GroupProblem.BackgroundUnavailable =>
+            "Arka plan hizmeti başlatılamadı; paylaşım açılmadı. Uygulama açıkken tekrar deneyin.",
+        GroupProblem.InvalidCode =>"Davet kodu geçersiz.",
         GroupProblem.InvalidNickname => "Takma ad 1–20 karakter olmalı.",
         GroupProblem.NotInGroup => "Bir grupta değilsiniz.",
         _ => "Gruba bağlanılamadı."
