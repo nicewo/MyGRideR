@@ -78,6 +78,17 @@
                         TextColor="{StaticResource NeonBlue}"
                         WidthRequest="44" />
 
+                    <Button
+                        x:Name="ShowGroupButton"
+                        Padding="14,0"
+                        BackgroundColor="{StaticResource PanelOverlay}"
+                        Clicked="ShowGroupClicked"
+                        CornerRadius="22"
+                        HeightRequest="44"
+                        IsVisible="False"
+                        Text="Grubu göster"
+                        TextColor="{StaticResource NeonBlue}" />
+
                 </HorizontalStackLayout>
 
             </VerticalStackLayout>
@@ -86,22 +97,42 @@
 
             <!--  Sol Alt Koordinat Çipi  -->
 
-            <Border
-                Margin="12"
-                Padding="10,6"
-                BackgroundColor="{StaticResource PanelOverlay}"
+            <!--  Sağdaki düğmelere taşmaması için sağ boşluk geniş.  -->
+            <VerticalStackLayout
+                Margin="12,12,68,12"
                 HorizontalOptions="Start"
-                StrokeShape="RoundRectangle 12"
-                StrokeThickness="0"
+                Spacing="6"
                 VerticalOptions="End">
 
-                <Label
-                    x:Name="CoordinateLabel"
-                    FontSize="11"
-                    Text="--"
-                    TextColor="White" />
+                <Border
+                    x:Name="RiderInfo"
+                    Padding="10,6"
+                    BackgroundColor="{StaticResource PanelOverlay}"
+                    HorizontalOptions="Start"
+                    IsVisible="False"
+                    StrokeShape="RoundRectangle 12"
+                    StrokeThickness="0">
+                    <Label
+                        x:Name="RiderInfoLabel"
+                        FontAttributes="Bold"
+                        FontSize="14"
+                        TextColor="{StaticResource TextPrimary}" />
+                </Border>
 
-            </Border>
+                <Border
+                    Padding="10,6"
+                    BackgroundColor="{StaticResource PanelOverlay}"
+                    HorizontalOptions="Start"
+                    StrokeShape="RoundRectangle 12"
+                    StrokeThickness="0">
+                    <Label
+                        x:Name="CoordinateLabel"
+                        FontSize="11"
+                        Text="--"
+                        TextColor="White" />
+                </Border>
+
+            </VerticalStackLayout>
 
             <!--  Sağ Alt Konum  -->
 

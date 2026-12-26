@@ -4,7 +4,9 @@ using Mapsui.Projections;
 using Mapsui.Nts;
 using Mapsui.Styles;
 using Mapsui.Tiling.Layers;
+using MYG.RideR.Application.Groups;
 using MYG.RideR.Application.Navigation;
+using MYG.RideR.Core.Domain;
 using NetTopologySuite.Geometries;
 using Brush = Mapsui.Styles.Brush;
 using Color = Mapsui.Styles.Color;
@@ -15,6 +17,7 @@ namespace MYG.RideR.Mobile.Controls;
 public partial class MapPanel : ContentView
 {
     private const double InitialResolution = 4;
+    private const double RiderTapRadius = 28; // view units, generous for gloves
 
     private readonly MemoryLayer _navigationLayer;
     private ActiveRoute? _navigation;
@@ -25,6 +28,11 @@ public partial class MapPanel : ContentView
     private bool _hasFix;
     private (double Lat, double Lon)? _approximate;
     private bool _zoomedToApproximate;
+    private bool _zoomedToGroup;
+    private readonly MemoryLayer _groupLayer;
+    private IReadOnlyList<GroupMapMarker> _riders = [];
+    private LocationSample? _self;
+    private Guid? _selectedRider;
     private double _lastLat;
     private double _lastLon;
 
@@ -34,6 +42,11 @@ public partial class MapPanel : ContentView
 
         Map.Map.BackColor = MapStyles.Background; // MapBackground; shows through the dimmed tiles
         Map.Map.Layers.Add(MapStyles.CreateBaseLayer());
+
+        // Lowest overlay: the lines and the own position stay readable over other riders.
+        _groupLayer = new MemoryLayer { Name = "Group", Style = null };
+        Map.Map.Layers.Add(_groupLayer);
+        Map.Map.Tapped += (_, e) => SelectRiderAt(e.WorldPosition);
 
         // Added first so the recorded line is drawn over the planned one.
         _navigationLayer = new MemoryLayer { Name = "Navigation", Style = null };
@@ -134,6 +147,96 @@ public partial class MapPanel : ContentView
     /// <summary>The group button exists only while a relay address is set.</summary>
     public void SetGroupAvailable(bool available) => GroupButton.IsVisible = available;
 
+    /// <summary>
+    /// Redraws the other riders. Never moves the map. <paramref name="self"/> is only used for the distance
+    /// in the info of a tapped rider.
+    /// </summary>
+    public void SetGroup(IReadOnlyList<GroupMapMarker> riders, bool inGroup, LocationSample? self)
+    {
+        ShowGroupButton.IsVisible = inGroup;
+        _self = self;
+
+        // Most refreshes outside a group have nothing to do.
+        if (riders.Count == 0 && _riders.Count == 0)
+            return;
+
+        _riders = riders;
+        _groupLayer.Features = riders.Select(r =>
+        {
+            var lost = r.State == GroupFreshnessState.Lost;
+            return MapStyles.CreateRider(
+                r.Latitude,
+                r.Longitude,
+                lost ? LostRiderColor : RiderColor(r.Color),
+                r.Label,
+                lost ? null : r.CourseDegrees,
+                r.State == GroupFreshnessState.Stale ? 0.5f : 1f);
+        }).ToList();
+        _groupLayer.DataHasChanged();
+        ShowRiderInfo();
+    }
+
+    private void SelectRiderAt(MPoint world)
+    {
+        var radius = RiderTapRadius * Map.Map.Navigator.Viewport.Resolution;
+        _selectedRider = GroupMap.HitTest(
+            _riders.Select(r =>
+            {
+                var point = MapStyles.ToMercator(r.Latitude, r.Longitude);
+                return (r.Id, point.X, point.Y);
+            }),
+            world.X,
+            world.Y,
+            radius);
+        MainThread.BeginInvokeOnMainThread(ShowRiderInfo);
+    }
+
+    private void ShowRiderInfo()
+    {
+        var rider = _riders.FirstOrDefault(r => r.Id == _selectedRider);
+        RiderInfo.IsVisible = rider is not null;
+        if (rider is null)
+            _selectedRider = null;
+        else
+            RiderInfoLabel.Text = GroupMap.InfoText(rider, _self);
+    }
+
+    private static readonly Color LostRiderColor = Color.FromArgb(255, 0x8A, 0x94, 0x9E);
+
+    private static Color RiderColor(int index) =>
+        Microsoft.Maui.Controls.Application.Current?.Resources.TryGetValue($"GroupRider{index}", out var value) == true
+        && value is Microsoft.Maui.Graphics.Color color
+            ? Color.FromArgb(
+                255, (int)(color.Red * 255), (int)(color.Green * 255), (int)(color.Blue * 255))
+            : LostRiderColor;
+
+    private void ShowGroupClicked(object? sender, EventArgs e)
+    {
+        var points = _riders.Select(r => (r.Latitude, r.Longitude)).ToList();
+        if (_approximate is { } approximate)
+            points.Add(approximate);
+        else if (_hasFix)
+            points.Add((_lastLat, _lastLon));
+
+        if (GroupMap.Fit(points) is not { } bounds)
+            return;
+
+        var min = MapStyles.ToMercator(bounds.MinLatitude, bounds.MinLongitude);
+        var max = MapStyles.ToMercator(bounds.MaxLatitude, bounds.MaxLongitude);
+
+        _follow = false;
+        _zoomedToGroup = true;
+        _programmatic = true;
+        try
+        {
+            Map.Map.Navigator.ZoomToBox(new MRect(min.X, min.Y, max.X, max.Y));
+        }
+        finally
+        {
+            _programmatic = false;
+        }
+    }
+
     /// <summary>Shows or removes the planned route; a new route is zoomed to as a whole.</summary>
     public void SetNavigation(ActiveRoute? route)
     {
@@ -206,7 +309,9 @@ public partial class MapPanel : ContentView
 
         _follow = true;
         var (lat, lon) = _approximate ?? (_lastLat, _lastLon);
-        Center(MapStyles.ToMercator(lat, lon), null, zoom: false);
+        // Coming back from the group view also restores the riding zoom.
+        Center(MapStyles.ToMercator(lat, lon), InitialResolution, zoom: _zoomedToGroup && _approximate is null);
+        _zoomedToGroup = false;
     }
 
     private async void LayersClicked(object? sender, EventArgs e) =>

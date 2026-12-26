@@ -1,5 +1,6 @@
 using MYG.RideR.Application.Abstractions;
 using MYG.RideR.Application.Dashboard;
+using MYG.RideR.Application.Groups;
 using MYG.RideR.Application.Navigation;
 using MYG.RideR.Mobile.Interfaces;
 using MYG.RideR.Mobile.Services;
@@ -25,15 +26,20 @@ public partial class DashboardPage : ContentPage
     private bool _openingSearch;
     private bool _openingGroup;
     private readonly IGroupRideService _groups;
+    private readonly ILiveLocationFeed _feed;
+    private readonly TimeProvider _time;
+    private IDispatcherTimer? _groupTimer;
 
     public DashboardPage(
         DashboardViewModel viewModel, IErrorReporter errorReporter, NavigationSession navigation, RouteGuide guide,
-        IGroupRideService groups)
+        IGroupRideService groups, ILiveLocationFeed feed, TimeProvider time)
     {
         InitializeComponent();
         _navigation = navigation;
         _guide = guide;
         _groups = groups;
+        _feed = feed;
+        _time = time;
         MapView.GroupRequested += MapView_GroupRequested;
         MapView.SearchRequested += MapView_SearchRequested;
         MapView.RouteCloseRequested += MapView_RouteCloseRequested;
@@ -43,6 +49,7 @@ public partial class DashboardPage : ContentPage
         _portraitSafeArea = SafeAreaEdges;
         Body.SizeChanged += (_, _) => Dispatcher.Dispatch(UpdateLandscapeSizes);
         TurnCard.SizeChanged += (_, _) => Dispatcher.Dispatch(UpdateLandscapeSizes);
+        GroupBadge.SizeChanged += (_, _) => Dispatcher.Dispatch(UpdateLandscapeSizes);
         ApplyCards();
     }
 
@@ -187,9 +194,46 @@ public partial class DashboardPage : ContentPage
             return;
 
         Gauge.SetDiameter(DashboardLayout.LandscapeGaugeDiameter(Body.Width, Body.Height));
-        // Dönüş kartı görünürken harita kalan yüksekliğe sığar.
-        var scrollHeight = Body.Height - (TurnCard.IsVisible ? TurnCard.Height + TurnCard.Margin.VerticalThickness : 0);
+        // Dönüş kartı ve grup rozeti görünürken harita kalan yüksekliğe sığar.
+        var scrollHeight = Body.Height - OccupiedHeight(TurnCard) - OccupiedHeight(GroupBadge);
         MapView.HeightRequest = DashboardLayout.LandscapeMapHeight(scrollHeight, PortraitMapHeight());
+    }
+
+    private static double OccupiedHeight(View view) =>
+        view.IsVisible && view.Height > 0 ? view.Height + view.Margin.VerticalThickness : 0;
+
+    private void Groups_Changed() => MainThread.BeginInvokeOnMainThread(ApplyGroup);
+
+    // Haritadaki üyeler ve durum rozeti. Zamanlayıcı, mesaj gelmese de tazeliği ilerletir.
+    private void ApplyGroup()
+    {
+        // Sayfa kapandıktan sonra sırada kalan çağrı.
+        if (!_appeared)
+            return;
+
+        var snapshot = _groups.Current;
+        var now = _time.GetUtcNow();
+        MapView.SetGroup(GroupMap.Markers(snapshot, now), GroupMap.IsInGroup(snapshot), _feed.LatestSample);
+
+        var badge = GroupMap.BadgeText(snapshot, now);
+        GroupBadgeLabel.Text = badge ?? string.Empty;
+        if (GroupBadge.IsVisible == badge is not null)
+            return;
+
+        GroupBadge.IsVisible = badge is not null;
+        Dispatcher.Dispatch(UpdateLandscapeSizes);
+    }
+
+    private void StartGroupTimer()
+    {
+        if (_groupTimer is null)
+        {
+            _groupTimer = Dispatcher.CreateTimer();
+            _groupTimer.Interval = TimeSpan.FromSeconds(5);
+            _groupTimer.Tick += (_, _) => ApplyGroup();
+        }
+
+        _groupTimer.Start();
     }
 
     protected override async void OnAppearing()
@@ -211,6 +255,10 @@ public partial class DashboardPage : ContentPage
         StartRouteTimer();
         _appeared = true;
         _windowStopped = false;
+        _groups.Changed -= Groups_Changed;
+        _groups.Changed += Groups_Changed;
+        ApplyGroup();
+        StartGroupTimer();
         _viewModel.PropertyChanged -= ViewModel_PropertyChanged;
         _viewModel.PropertyChanged += ViewModel_PropertyChanged;
         ApplyKeepScreenOn();
@@ -324,6 +372,7 @@ public partial class DashboardPage : ContentPage
     private void Window_Stopped(object? sender, EventArgs e)
     {
         _windowStopped = true;
+        _groupTimer?.Stop();
         ApplyKeepScreenOn();
         _viewModel.SetForeground(false);
     }
@@ -333,6 +382,8 @@ public partial class DashboardPage : ContentPage
         _windowStopped = false;
         ApplyKeepScreenOn();
         _viewModel.SetForeground(true);
+        ApplyGroup();
+        StartGroupTimer();
     }
 
     private void ViewModel_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -395,6 +446,8 @@ public partial class DashboardPage : ContentPage
         WatchWindow(null);
         MapView.ClearApproximate();
         _routeTimer?.Stop();
+        _groups.Changed -= Groups_Changed;
+        _groupTimer?.Stop();
         base.OnDisappearing();
 
         try

@@ -21,11 +21,25 @@
         <Grid x:Name="Body" Grid.Row="1" ColumnDefinitions="Auto,*">
 
         <!--  Kendi satırları olan ayrı ızgara: kadranın yüksekliği dönüş kartı satırını şişirip kartları aşağı itmesin.  -->
-        <Grid Grid.Column="1" RowDefinitions="Auto,*">
+        <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*">
+
+        <!--  Grup durum rozeti: kendi satırında, hız rakamını örtmez.  -->
+        <Border
+            x:Name="GroupBadge"
+            Margin="12,2"
+            Padding="10,3"
+            BackgroundColor="{StaticResource PanelBackground}"
+            HorizontalOptions="Start"
+            IsVisible="False"
+            Stroke="{StaticResource PanelStroke}"
+            StrokeShape="RoundRectangle 10">
+            <Label x:Name="GroupBadgeLabel" Style="{StaticResource CaptionLabel}" />
+        </Border>
 
         <!--  Dönüş kartı: kadranın üstünü örtmez; yatayda yalnız sağ sütundadır.  -->
         <Border
             x:Name="TurnCard"
+            Grid.Row="1"
             Margin="12,4"
             Padding="12,4"
             BackgroundColor="{StaticResource PanelBackground}"
@@ -61,7 +75,7 @@
             </Grid>
         </Border>
 
-        <ScrollView x:Name="Scroller" Grid.Row="1">
+        <ScrollView x:Name="Scroller" Grid.Row="2">
             <!--  Kartların satır/sütunu koddan verilir (DashboardCards); denetimler yeniden oluşturulmaz.  -->
             <Grid
                 x:Name="CardsGrid"

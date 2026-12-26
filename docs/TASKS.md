@@ -43,7 +43,7 @@ Durum: `bekliyor` / `sürüyor` / `bitti`. Görev bitip build+test geçince sorm
 | 31 | Grup sürüşü: röle istemcisi ve servis (`docs/GroupRide.md`, `tasks/T45-grup-istemci.md`) | bitti | sonnet | birim testleri (sahte röle + yerel soket, 460/460) geçti; gerçek röleyle ve telefonda doğrulanmadı |
 | 32 | Grup sürüşü: ekran kapalıyken paylaşım (`docs/GroupRide.md`, `tasks/T46-grup-arkaplan.md`) | bitti | sonnet | birim testleri + Android Debug build; cihazda doğrulanmadı (ekran kapalı paylaşım, bildirim yazısı, servis başlatma reddi) |
 | 33 | Grup sürüşü: grup ekranı (`docs/GroupRide.md`, `tasks/T47-grup-ekrani.md`) | bitti | sonnet | birim testleri (497/497) + Android Debug build; cihazda doğrulanmadı (ekran düzeni dikey/yatay, sistem paylaşımı, gerçek röle) |
-| 34 | Grup sürüşü: üyeler haritada (`docs/GroupRide.md`, `tasks/T48-grup-harita.md`) | bekliyor | sonnet | - |
+| 34 | Grup sürüşü: üyeler haritada (`docs/GroupRide.md`, `tasks/T48-grup-harita.md`) | bitti | sonnet | birim testleri (514/514) + Android Debug build; cihazda doğrulanmadı (harita katmanı, dokunma, sığdırma, rozet yerleşimi) |
 | 35 | Grup sürüşü: uçtan uca test (`docs/GroupRide.md`, `tasks/T49-grup-uctan-uca.md`) | bekliyor | sonnet | - |
 | 37 | Sürüşte ekran açık kalsın ("Ekranı açık tut" ayarı) + pil kısıtlaması bilgisi (`tasks/T37-ekran-acik-pil.md`) | bitti | claude | birim testi + Android Debug build; cihazda doğrulanmadı (#1) |
 

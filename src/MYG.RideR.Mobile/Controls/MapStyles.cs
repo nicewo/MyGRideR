@@ -104,6 +104,48 @@ public static class MapStyles
     private static double ToMercatorLength(double lat, double meters) =>
         meters / Math.Max(0.01, Math.Cos(lat * Math.PI / 180));
 
+    /// <summary>Another rider: dot, heading arrow and name. Stale is faded; lost arrives already grey.</summary>
+    public static PointFeature CreateRider(
+        double lat, double lon, Color color, string label, double? courseDeg, float opacity)
+    {
+        var feature = new PointFeature(ToMercator(lat, lon));
+        if (courseDeg is { } course)
+        {
+            // The offset is applied in the rotated frame, so "up" always points along the heading.
+            feature.Styles.Add(new SymbolStyle
+            {
+                SymbolType = SymbolType.Triangle,
+                SymbolScale = 0.4,
+                SymbolRotation = course,
+                Offset = new Offset(0, 40),
+                Fill = new Brush(color),
+                Outline = new Pen(Color.White, 1),
+                Opacity = opacity
+            });
+        }
+
+        feature.Styles.Add(new SymbolStyle
+        {
+            SymbolType = SymbolType.Ellipse,
+            SymbolScale = 14 / 32.0,
+            Fill = new Brush(color),
+            Outline = new Pen(Color.White, 2),
+            Opacity = opacity
+        });
+        // Positive label offsets go down; far enough to clear an arrow pointing south.
+        feature.Styles.Add(new LabelStyle
+        {
+            Text = label,
+            ForeColor = Color.White,
+            BackColor = new Brush(Color.FromArgb(200, Background.R, Background.G, Background.B)),
+            VerticalAlignment = LabelStyle.VerticalAlignmentEnum.Top,
+            Offset = new Offset(0, 24),
+            CollisionDetection = false,
+            Opacity = opacity
+        });
+        return feature;
+    }
+
     public static PointFeature CreateDot(double lat, double lon, Color fill, double sizePx = 10)
     {
         var feature = new PointFeature(ToMercator(lat, lon));
