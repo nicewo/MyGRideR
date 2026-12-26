@@ -29,3 +29,23 @@ Kaynak: `docs/TASKS.md` görev 33. T46 `tasks/done/` içinde değilse BLOCKED de
 `dotnet build src/MYG.RideR.Mobile/MYG.RideR.Mobile.csproj -f net10.0-android -c Debug --nologo -v q`
 
 Android derlemesi birkaç dakika sürebilir; komuta uzun süre sınırı (10 dk) ver.
+
+
+## Result (2026-12-26 18:52, sonnet)
+Local build: dotnet ok
+
+- Changed: `src/MYG.RideR.Mobile/Controls/MapPanel.xaml`, `Controls/MapPanel.xaml.cs`, `Views/DashboardPage.xaml.cs`, `AppShell.xaml.cs`, `MauiProgram.cs`
+- Changed: `src/MYG.RideR.Mobile/ViewModels/SettingsViewModel.cs`, `Views/SettingsPage.xaml`, `Themes/Colors.xaml` (8 rider colours)
+- Tests: `tests/MYG.RideR.UnitTests/Groups/GroupScreenTests.cs` (new)
+- Docs: `docs/TASKS.md` (task 33)
+Build/Test:
+- `dotnet test tests/MYG.RideR.UnitTests`: 497/497 passed.
+- `dotnet build src/MYG.RideR.Mobile/MYG.RideR.Mobile.csproj -f net10.0-android -c Debug`: succeeded, 0 errors, 6 CA1416 warnings in files this task did not touch.
+Remaining:
+- **Cihazda doğrulanmadı:** portrait and landscape layout (including 2364x1080 overflow), the 👥 button on the map, the colour selection border, system share, permission prompts, and a real relay.
+- **Button stays hidden:** the default relay address is empty, so enter it under Ayarlar → Gelişmiş, or set `GroupRelayOptions.DefaultAddress` after the relay is published.
+- **Own decision, distances:** while the group page is open and you are in a group, it holds the same live location feed, even without sharing. No second GPS stream is opened.
+- **Own decision, server change:** saving a different relay address leaves the current group first.
+- **Own decision, route active:** the group button stays on the map, below the route card.
+- **Protocol:** no new conflict with `docs/GroupRide.md`.
+- **Cost:** this finishes a milestone, so you may want to run `/cost`.

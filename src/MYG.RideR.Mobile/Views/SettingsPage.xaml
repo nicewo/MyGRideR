@@ -131,6 +131,8 @@
                     <Entry Keyboard="Url" Text="{Binding NominatimUrl}" TextColor="{StaticResource TextPrimary}" />
                     <Label Style="{StaticResource CaptionLabel}" Text="Rota sunucusu (OSRM)" />
                     <Entry Keyboard="Url" Text="{Binding OsrmUrl}" TextColor="{StaticResource TextPrimary}" />
+                    <Label Style="{StaticResource CaptionLabel}" Text="Grup sürüşü sunucusu" />
+                    <Entry Keyboard="Url" Text="{Binding GroupRelayUrl}" TextColor="{StaticResource TextPrimary}" />
                     <HorizontalStackLayout Spacing="{StaticResource SpaceMd}" HorizontalOptions="Center">
                         <Button Command="{Binding SaveServersCommand}" Text="Kaydet" />
                         <Button Command="{Binding ResetServersCommand}" Text="Varsayılan" />

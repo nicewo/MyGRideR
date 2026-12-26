@@ -129,6 +129,11 @@ public partial class MapPanel : ContentView
 
     public event EventHandler? RouteCloseRequested;
 
+    public event EventHandler? GroupRequested;
+
+    /// <summary>The group button exists only while a relay address is set.</summary>
+    public void SetGroupAvailable(bool available) => GroupButton.IsVisible = available;
+
     /// <summary>Shows or removes the planned route; a new route is zoomed to as a whole.</summary>
     public void SetNavigation(ActiveRoute? route)
     {
@@ -170,6 +175,8 @@ public partial class MapPanel : ContentView
     }
 
     private void SearchClicked(object? sender, EventArgs e) => SearchRequested?.Invoke(this, EventArgs.Empty);
+
+    private void GroupClicked(object? sender, EventArgs e) => GroupRequested?.Invoke(this, EventArgs.Empty);
 
     private void CloseRouteClicked(object? sender, EventArgs e) => RouteCloseRequested?.Invoke(this, EventArgs.Empty);
 

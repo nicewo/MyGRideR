@@ -37,6 +37,16 @@
     <Color x:Key="StatusChip">#1B2430</Color>
     <Color x:Key="StatusChipAlt">#2A3240</Color>
 
+    <!--  Grup sürüşü üye renkleri (protokoldeki 0-7)  -->
+    <Color x:Key="GroupRider0">#F4B860</Color>
+    <Color x:Key="GroupRider1">#F36B7F</Color>
+    <Color x:Key="GroupRider2">#B18CFF</Color>
+    <Color x:Key="GroupRider3">#35D0A6</Color>
+    <Color x:Key="GroupRider4">#FFE14D</Color>
+    <Color x:Key="GroupRider5">#FF8A3D</Color>
+    <Color x:Key="GroupRider6">#FF6FD8</Color>
+    <Color x:Key="GroupRider7">#A8E063</Color>
+
     <SolidColorBrush x:Key="AppBackgroundBrush" Color="{StaticResource AppBackground}" />
     <SolidColorBrush x:Key="SurfaceBrush" Color="{StaticResource Surface}" />
     <SolidColorBrush x:Key="SurfaceAltBrush" Color="{StaticResource SurfaceAlt}" />

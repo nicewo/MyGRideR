@@ -23,13 +23,18 @@ public partial class DashboardPage : ContentPage
     private readonly NavigationSession _navigation;
     private readonly RouteGuide _guide;
     private bool _openingSearch;
+    private bool _openingGroup;
+    private readonly IGroupRideService _groups;
 
     public DashboardPage(
-        DashboardViewModel viewModel, IErrorReporter errorReporter, NavigationSession navigation, RouteGuide guide)
+        DashboardViewModel viewModel, IErrorReporter errorReporter, NavigationSession navigation, RouteGuide guide,
+        IGroupRideService groups)
     {
         InitializeComponent();
         _navigation = navigation;
         _guide = guide;
+        _groups = groups;
+        MapView.GroupRequested += MapView_GroupRequested;
         MapView.SearchRequested += MapView_SearchRequested;
         MapView.RouteCloseRequested += MapView_RouteCloseRequested;
         _viewModel = viewModel;
@@ -191,6 +196,7 @@ public partial class DashboardPage : ContentPage
     {
         base.OnAppearing();
         ReloadCards();
+        MapView.SetGroupAvailable(_groups.IsAvailable);
         _guide.Changed -= Guide_Changed;
         _guide.Changed += Guide_Changed;
         ApplyGuidance();
@@ -270,6 +276,26 @@ public partial class DashboardPage : ContentPage
         finally
         {
             _openingSearch = false;
+        }
+    }
+
+    private async void MapView_GroupRequested(object? sender, EventArgs e)
+    {
+        if (_openingGroup)
+            return;
+
+        _openingGroup = true;
+        try
+        {
+            await Shell.Current.GoToAsync(nameof(GroupRidePage));
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Group page could not be opened: {ex}");
+        }
+        finally
+        {
+            _openingGroup = false;
         }
     }
 

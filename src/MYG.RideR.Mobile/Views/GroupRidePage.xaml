@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="MYG.RideR.Mobile.Views.GroupRidePage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:viewModels="clr-namespace:MYG.RideR.Mobile.ViewModels"
+    x:DataType="viewModels:GroupRideViewModel"
+    Title="Grup sürüşü">
+    <ScrollView>
+        <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="{StaticResource SpaceMd}">
+
+            <Label
+                IsVisible="{Binding HasMessage}"
+                LineBreakMode="WordWrap"
+                Text="{Binding Screen.Message}"
+                TextColor="{StaticResource Warning}" />
+
+            <!--  Grupta değilken  -->
+            <VerticalStackLayout IsVisible="{Binding IsSetup}" Spacing="{StaticResource SpaceMd}">
+                <Label Style="{StaticResource CaptionLabel}" Text="Takma ad" />
+                <Entry
+                    FontSize="20"
+                    HeightRequest="56"
+                    MaxLength="20"
+                    Text="{Binding Nickname}"
+                    TextColor="{StaticResource TextPrimary}" />
+
+                <Label Style="{StaticResource CaptionLabel}" Text="Renk" />
+                <FlexLayout BindableLayout.ItemsSource="{Binding Colors}" Wrap="Wrap">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="viewModels:GroupColorOption">
+                            <Button
+                                Margin="4"
+                                BackgroundColor="{Binding Color}"
+                                BorderColor="{StaticResource TransparentColor}"
+                                BorderWidth="4"
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:GroupRideViewModel}}, Path=SelectColorCommand, x:DataType=viewModels:GroupRideViewModel}"
+                                CommandParameter="{Binding .}"
+                                CornerRadius="28"
+                                HeightRequest="56"
+                                SemanticProperties.Description="{Binding Description}"
+                                WidthRequest="56">
+                                <Button.Triggers>
+                                    <DataTrigger Binding="{Binding IsSelected}" TargetType="Button" Value="True">
+                                        <Setter Property="BorderColor" Value="{StaticResource TextPrimary}" />
+                                    </DataTrigger>
+                                </Button.Triggers>
+                            </Button>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </FlexLayout>
+
+                <Button
+                    Command="{Binding CreateCommand}"
+                    FontSize="20"
+                    HeightRequest="64"
+                    IsEnabled="{Binding IsIdle}"
+                    Text="Grup kur" />
+
+                <Entry
+                    FontSize="20"
+                    HeightRequest="56"
+                    IsSpellCheckEnabled="False"
+                    IsTextPredictionEnabled="False"
+                    Placeholder="Davet kodu (K7M4-P2QX)"
+                    PlaceholderColor="{StaticResource TextMuted}"
+                    Text="{Binding JoinCode}"
+                    TextColor="{StaticResource TextPrimary}" />
+                <Button
+                    Command="{Binding JoinCommand}"
+                    FontSize="20"
+                    HeightRequest="64"
+                    IsEnabled="{Binding IsIdle}"
+                    Text="Koda katıl" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout IsVisible="{Binding IsConnecting}" Spacing="{StaticResource SpaceMd}">
+                <ActivityIndicator Color="{StaticResource Accent}" IsRunning="{Binding IsConnecting}" />
+                <Label HorizontalTextAlignment="Center" Text="Bağlanılıyor…" />
+                <Button Command="{Binding CancelCommand}" HeightRequest="64" Text="Vazgeç" />
+            </VerticalStackLayout>
+
+            <!--  Gruptayken  -->
+            <VerticalStackLayout IsVisible="{Binding IsInGroup}" Spacing="{StaticResource SpaceMd}">
+                <Label
+                    FontAttributes="Bold"
+                    FontSize="44"
+                    HorizontalTextAlignment="Center"
+                    LineBreakMode="NoWrap"
+                    Text="{Binding Screen.CodeText}" />
+                <Label
+                    HorizontalTextAlignment="Center"
+                    Style="{StaticResource CaptionLabel}"
+                    Text="{Binding Screen.EndText}" />
+                <Button Command="{Binding ShareCodeCommand}" FontSize="18" HeightRequest="56" Text="Kodu paylaş" />
+
+                <Label
+                    FontSize="16"
+                    HorizontalTextAlignment="Center"
+                    LineBreakMode="WordWrap"
+                    Text="{Binding Screen.SharingText}" />
+                <Button
+                    BackgroundColor="{StaticResource NeonBlue}"
+                    Command="{Binding StartSharingCommand}"
+                    FontSize="20"
+                    HeightRequest="72"
+                    IsEnabled="{Binding IsIdle}"
+                    IsVisible="{Binding Screen.CanStartSharing}"
+                    Text="Paylaşımı başlat"
+                    TextColor="{StaticResource AppBackground}" />
+                <Button
+                    Command="{Binding StopSharingCommand}"
+                    FontSize="20"
+                    HeightRequest="72"
+                    IsEnabled="{Binding IsIdle}"
+                    IsVisible="{Binding Screen.CanStopSharing}"
+                    Text="Paylaşımı durdur"
+                    TextColor="{StaticResource Warning}" />
+
+                <Label
+                    IsVisible="{Binding HasNoMembers}"
+                    Style="{StaticResource CaptionLabel}"
+                    Text="Henüz başka üye yok." />
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Members}" Spacing="{StaticResource SpaceSm}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="viewModels:GroupMemberItem">
+                            <Border Opacity="{Binding Opacity}" Style="{StaticResource CardStyle}">
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource SpaceMd}">
+                                    <BoxView
+                                        Color="{Binding Color}"
+                                        CornerRadius="10"
+                                        HeightRequest="20"
+                                        VerticalOptions="Center"
+                                        WidthRequest="20" />
+                                    <VerticalStackLayout Grid.Column="1">
+                                        <Label FontSize="18" Text="{Binding Row.Name}" />
+                                        <Label Style="{StaticResource CaptionLabel}" Text="{Binding Row.Status}" />
+                                    </VerticalStackLayout>
+                                    <Label
+                                        Grid.Column="2"
+                                        FontSize="18"
+                                        Text="{Binding Row.Distance}"
+                                        VerticalOptions="Center" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <Button
+                    Margin="0,16,0,0"
+                    Command="{Binding LeaveCommand}"
+                    HeightRequest="56"
+                    Text="Gruptan ayrıl"
+                    TextColor="{StaticResource Danger}" />
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

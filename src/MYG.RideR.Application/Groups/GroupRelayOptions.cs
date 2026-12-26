@@ -3,7 +3,10 @@ namespace MYG.RideR.Application.Groups;
 /// <summary>Relay address. Empty or not acceptable means the group ride feature is off.</summary>
 public sealed class GroupRelayOptions
 {
-    public string Address { get; set; } = string.Empty;
+    /// <summary>Address used when the user has not set one; filled in after the relay is published.</summary>
+    public const string DefaultAddress = "";
+
+    public string Address { get; set; } = DefaultAddress;
 
     public bool IsEnabled => BaseUri is not null;
 

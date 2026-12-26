@@ -13,6 +13,7 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(nameof(SettingsPage), typeof(SettingsPage));
         Routing.RegisterRoute(nameof(DashboardCardsPage), typeof(DashboardCardsPage));
         Routing.RegisterRoute(nameof(RouteSearchPage), typeof(RouteSearchPage));
+        Routing.RegisterRoute(nameof(GroupRidePage), typeof(GroupRidePage));
         Routing.RegisterRoute("tripdetail", typeof(TripDetailPage));
     }
 }

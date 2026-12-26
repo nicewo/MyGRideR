@@ -3,6 +3,7 @@ using CommunityToolkit.Maui;
 using Microsoft.Extensions.Logging;
 using MYG.RideR.Application.Abstractions;
 using MYG.RideR.Application.DependencyInjection;
+using MYG.RideR.Application.Groups;
 using MYG.RideR.Infrastructure.DependencyInjection;
 using MYG.RideR.Infrastructure.Maps;
 using MYG.RideR.Infrastructure.Navigation;
@@ -58,6 +59,8 @@ public static class MauiProgram
             .AddTransient<TripDetailViewModel>()
             .AddTransient<StatisticsViewModel>()
             .AddTransient<SettingsViewModel>()
+            .AddTransient<GroupRideViewModel>()
+            .AddTransient<GroupRidePage>()
             .AddTransient<DashboardCardsViewModel>()
             .AddTransient<DashboardCardsPage>()
             .AddTransient<DashboardPage>()
@@ -109,6 +112,7 @@ public static class MauiProgram
 
         var app = builder.Build();
         app.Services.GetRequiredService<ICrashLog>().Install();
+        app.Services.GetRequiredService<GroupRelayOptions>().Address = GroupRideSettings.Address;
         app.Services.GetRequiredService<SpeedAlertService>().Start();
         app.Services.GetRequiredService<RouteGuidanceService>().Start();
         return app;

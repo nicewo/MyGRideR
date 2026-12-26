@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using MYG.RideR.Application.Abstractions;
 using MYG.RideR.Application.Dashboard;
 using MYG.RideR.Application.Diagnostics;
+using MYG.RideR.Application.Groups;
 using MYG.RideR.Application.Navigation;
 using MYG.RideR.Mobile.Interfaces;
 using MYG.RideR.Mobile.Services;
@@ -27,8 +28,10 @@ public sealed partial class SettingsViewModel : ObservableObject
     private string _updateStatus;
 
     public SettingsViewModel(ICrashLog crashLog, IErrorReporter errorReporter, IAppUpdater appUpdater, SpeechService speech,
-        IBatteryOptimization battery, IMapTileCache tileCache)
+        IBatteryOptimization battery, IMapTileCache tileCache, IGroupRideService groups, GroupRelayOptions groupOptions)
     {
+        _groups = groups;
+        _groupOptions = groupOptions;
         _tileCache = tileCache;
         _battery = battery;
         _speech = speech;
@@ -51,16 +54,23 @@ public sealed partial class SettingsViewModel : ObservableObject
     private string _osrmUrl = NavigationSettings.Servers.Osrm;
 
     [ObservableProperty]
+    private string _groupRelayUrl = GroupRideSettings.Address;
+
+    private readonly IGroupRideService _groups;
+    private readonly GroupRelayOptions _groupOptions;
+
+    [ObservableProperty]
     private string _serverStatus = string.Empty;
 
     [RelayCommand]
     private void ToggleAdvanced() => IsAdvancedVisible = !IsAdvancedVisible;
 
     [RelayCommand]
-    private void SaveServers()
+    private async Task SaveServersAsync()
     {
         if (!NavigationServers.TryNormalize(NominatimUrl, NavigationServers.DefaultNominatim, out var nominatim)
-            || !NavigationServers.TryNormalize(OsrmUrl, NavigationServers.DefaultOsrm, out var osrm))
+            || !NavigationServers.TryNormalize(OsrmUrl, NavigationServers.DefaultOsrm, out var osrm)
+            || !NavigationServers.TryNormalize(GroupRelayUrl, GroupRelayOptions.DefaultAddress, out var relay))
         {
             ServerStatus = "Adres https:// ile başlamalı. Kaydedilmedi.";
             return;
@@ -68,14 +78,23 @@ public sealed partial class SettingsViewModel : ObservableObject
 
         NavigationSettings.Servers = new NavigationServers(nominatim, osrm);
         (NominatimUrl, OsrmUrl) = (nominatim, osrm);
+        // Adres değişirse eski sunucudaki gruptan ayrılınır; paylaşım sahipsiz kalmaz.
+        if (relay != _groupOptions.Address)
+        {
+            await _groups.LeaveAsync();
+            GroupRideSettings.Address = _groupOptions.Address = relay;
+        }
+
+        GroupRelayUrl = relay;
         ServerStatus = "Kaydedildi.";
     }
 
     [RelayCommand]
-    private void ResetServers()
+    private Task ResetServersAsync()
     {
         (NominatimUrl, OsrmUrl) = (NavigationServers.DefaultNominatim, NavigationServers.DefaultOsrm);
-        SaveServers();
+        GroupRelayUrl = GroupRelayOptions.DefaultAddress;
+        return SaveServersAsync();
     }
 
     [RelayCommand]
