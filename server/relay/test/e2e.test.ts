@@ -1,72 +1,24 @@
 // Starts `wrangler dev` locally (no account needed) and talks to it like the phones do.
 import assert from 'node:assert/strict';
-import { spawn, spawnSync } from 'node:child_process';
 import type { ChildProcess } from 'node:child_process';
 import { mkdtemp, rm } from 'node:fs/promises';
-import { createServer } from 'node:net';
-import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { freePort, startRelay, stopRelay } from './relay-process.ts';
 
-const root = join(import.meta.dirname, '..');
-const wrangler = join(root, 'node_modules', 'wrangler', 'bin', 'wrangler.js');
 const servers: ChildProcess[] = [];
 const sockets: WebSocket[] = [];
 const folders: string[] = [];
 let base = '';
 
-function freePort(): Promise<number> {
-  return new Promise((resolve, reject) => {
-    const server = createServer();
-    server.on('error', reject);
-    server.listen(0, '127.0.0.1', () => {
-      const { port } = server.address() as AddressInfo;
-      server.close(() => resolve(port));
-    });
-  });
-}
-
 async function start(vars: string[] = []): Promise<string> {
   const port = await freePort();
   const state = await mkdtemp(join(tmpdir(), 'relay-'));
   folders.push(state);
-  const child = spawn(process.execPath, [
-    wrangler, 'dev', '--ip', '127.0.0.1', '--port', String(port),
-    '--inspector-port', String(await freePort()), '--persist-to', state, ...vars,
-  ], {
-    cwd: root,
-    env: { ...process.env, CI: 'true', WRANGLER_SEND_METRICS: 'false' },
-    stdio: ['ignore', 'pipe', 'pipe'],
-    detached: process.platform !== 'win32',
-  });
-  servers.push(child);
-
-  let output = '';
-  child.stdout!.on('data', (d) => { output += d; });
-  child.stderr!.on('data', (d) => { output += d; });
-
-  const url = `127.0.0.1:${port}`;
-  for (let i = 0; i < 240 && child.exitCode === null; i++) {
-    try {
-      await (await fetch(`http://${url}/v1/health`, { signal: AbortSignal.timeout(2000) })).text();
-      return url;
-    } catch {
-      await sleep(250);
-    }
-  }
-  throw new Error(`wrangler dev did not start:\n${output}`);
-}
-
-/** wrangler starts workerd as a child process, so the whole tree has to go. */
-function stop(child: ChildProcess): void {
-  if (child.exitCode !== null) return;
-  if (process.platform === 'win32') {
-    spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
-  } else {
-    process.kill(-child.pid!, 'SIGKILL');
-  }
+  servers.push(await startRelay(port, state, vars));
+  return `127.0.0.1:${port}`;
 }
 
 interface Client {
@@ -127,7 +79,7 @@ before(async () => { base = await start(); }, { timeout: 90_000 });
 
 after(async () => {
   for (const ws of sockets) ws.close();
-  for (const child of servers) stop(child);
+  for (const child of servers) stopRelay(child);
   for (const folder of folders) {
     await rm(folder, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }).catch(() => {});
   }

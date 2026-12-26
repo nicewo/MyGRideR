@@ -92,6 +92,19 @@ Done: real GPS acquisition, map rendering, trip recording and persistence (SQLit
 
 Pending (see [docs/TASKS.md](docs/TASKS.md)): trip list grouping, weekly/monthly statistics, customizable dashboard widgets, turn-by-turn guidance, and offline map tiles. See [docs/Roadmap.md](docs/Roadmap.md) for the project roadmap.
 
+## Grup sürüşü
+
+Davet koduyla en çok 8 kişi, 12 saat boyunca birbirini haritada canlı görür. Hesap gerekmez. Röle (`server/relay`, Cloudflare Workers ücretsiz plan) henüz **yayınlanmadı**; röle adresi boşken uygulamada grup sürüşü görünmez. Sözleşme ve sınırlar: [docs/GroupRide.md](docs/GroupRide.md). Gerçek telefonda ve gerçek Cloudflare'de doğrulanmadı.
+
+Uçtan uca test (telefon kodu + yerel röle): `server/relay` içinde `npm ci` ve `npm run e2e:dotnet`.
+
+### Grup sürüşü ve gizlilik
+- Konum yalnız paylaşımı sen başlatınca gönderilir; durdurunca ya da gruptan ayrılınca kesilir.
+- Röle konumu saklamaz ve loglamaz; son konum yalnız açık bağlantı süresince bellekte durur. Depolamaya yalnız grubun açılış ve bitiş zamanı yazılır.
+- Trafik TLS ile korunur. Uçtan uca şifreleme yoktur: röle, ilettiği konumu görebilir.
+- Davet kodunu bilen gruba katılabilir; kodu yalnız güvendiğin kişilerle paylaş.
+- Grup özelliği sürüş kaydını başlatmaz, durdurmaz, değiştirmez.
+
 ## Privacy note
 
 Location history is sensitive personal data. Before enabling real tracking or cloud sync, define clear permissions, local retention, export/delete behavior, and secure handling of any synchronized data.

@@ -9,6 +9,7 @@ Node 22.18 veya üstü gerekir; hesap gerekmez.
 npm ci
 npm run dev     # http://127.0.0.1:8787/v1/health
 npm test        # tip denetimi, birim testleri, yerel uçtan uca test
+npm run e2e:dotnet  # telefon kodu + yerel röle (.NET SDK gerekir)
 ```
 
 ## Yayın (sahibi yapar)

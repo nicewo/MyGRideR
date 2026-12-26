@@ -66,3 +66,13 @@ https://developers.cloudflare.com/durable-objects/platform/pricing/ : günde 100
 - İstek sınırı, 8 kişi × 3 saat: 5 sn aralıkta grup başına ~864 istek (~115 grup/gün), 10 sn'de ~432 (~230 grup/gün).
 - Süre sınırı daha dar olabilir: nesne mesajlar arasında uyumaya uygun değilse 13.000 GB-sn ≈ 28 saat/gün, yani 3 saatlik yalnız ~9 grup. Bu yüzden rölede `setInterval`/`setTimeout`, açık `fetch` veya bekleyen `await` bırakılmaz; yalnız Hibernation API ve alarm kullanılır.
 - Gerçek tüketim yayından sonra Cloudflare panelinden ölçülür; ölçülmeden kapasite sözü verilmez.
+
+## Telefonda denenecekler
+Aşağıdakilerin hiçbiri cihazda doğrulanmadı. Röle yayınlandıktan sonra:
+- [ ] İki telefon: kur, kodu sistem paylaşımıyla gönder, katıl; iki yönde konum, haritada üye, listede uzaklık ve yaş.
+- [ ] Ekran kapalı 15 dk: iki telefonda konum akmaya devam ediyor, bildirim görünüyor.
+- [ ] Tünel / internetsiz dönüş: üye "eski" ve "bağlantı yok" oluyor, internet gelince kendiliğinden bağlanıyor.
+- [ ] Kayıt açık + paylaşım açık; kaydı durdur (paylaşım sürmeli); paylaşımı durdur (kayıt sürmeli); ikisi de kapalıyken bildirim ve GPS kapanıyor.
+- [ ] Grup sayfası açıkken paylaşmadan uygulamayı arka plana al: GPS simgesi sönüyor, geri dönünce uzaklık yeniden görünüyor.
+- [ ] Pil tüketimi: 1 saatlik sürüşte paylaşım açık ve kapalı karşılaştırması.
+- [ ] Cloudflare paneli: aynı sürüş için istek sayısı ve Durable Objects GB-sn; "Kota" bölümündeki tahminle karşılaştır.

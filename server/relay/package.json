@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "wrangler dev",
     "typecheck": "tsc --noEmit",
+    "e2e:dotnet": "node test/e2e-dotnet.ts",
     "test": "npm run typecheck && node --test test/rules.test.ts test/room.test.ts && node --test test/e2e.test.ts"
   },
   "devDependencies": {

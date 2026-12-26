@@ -6,6 +6,7 @@ public partial class GroupRidePage : ContentPage
 {
     private readonly GroupRideViewModel _viewModel;
     private IDispatcherTimer? _ageTimer;
+    private Window? _window;
 
     public GroupRidePage(GroupRideViewModel viewModel)
     {
@@ -16,6 +17,41 @@ public partial class GroupRidePage : ContentPage
     protected override void OnAppearing()
     {
         base.OnAppearing();
+        WatchWindow(Window);
+        Resume();
+    }
+
+    protected override void OnDisappearing()
+    {
+        WatchWindow(null);
+        base.OnDisappearing();
+        Pause();
+    }
+
+    // OnDisappearing does not run when the app goes to the background; without this the page
+    // would keep its hold on the location with the screen off.
+    private void WatchWindow(Window? window)
+    {
+        if (_window is not null)
+        {
+            _window.Stopped -= Window_Stopped;
+            _window.Resumed -= Window_Resumed;
+        }
+
+        _window = window;
+        if (_window is not null)
+        {
+            _window.Stopped += Window_Stopped;
+            _window.Resumed += Window_Resumed;
+        }
+    }
+
+    private void Window_Stopped(object? sender, EventArgs e) => Pause();
+
+    private void Window_Resumed(object? sender, EventArgs e) => Resume();
+
+    private void Resume()
+    {
         _viewModel.Start();
 
         // Konum yaşı ve uzaklık, röleden mesaj gelmese de ilerler.
@@ -29,10 +65,9 @@ public partial class GroupRidePage : ContentPage
         _ageTimer.Start();
     }
 
-    protected override async void OnDisappearing()
+    private async void Pause()
     {
         _ageTimer?.Stop();
-        base.OnDisappearing();
 
         try
         {

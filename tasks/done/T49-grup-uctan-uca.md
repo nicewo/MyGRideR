@@ -26,3 +26,19 @@ Kaynak: `docs/TASKS.md` görev 35. T44 ve T48 `tasks/done/` içinde değilse BLO
 `dotnet test tests/MYG.RideR.UnitTests --nologo -v q`
 `npm --prefix server/relay test`
 `npm --prefix server/relay run e2e:dotnet`
+
+
+## Result (2026-12-26 18:59, sonnet)
+Local build: dotnet ok
+
+Grup sürüşünde telefon kodu yerel `wrangler dev` rölesine karşı çalıştırıldı: 6 uçtan uca test geçti. Protokol uyumsuzluğu çıkmadı ve `docs/GroupRide.md` ile çelişki görmedim.
+**Bulunup düzeltilen sorun:** Grup sayfası açıkken uygulama arka plana alınırsa sayfa konumu bırakmıyordu, yani paylaşım kapalıyken de GPS açık kalabiliyordu. `GroupRidePage` artık pencere durunca konumu bırakıyor, dönünce yeniden alıyor. Bu davranış cihazda doğrulanmadı.
+**Gözden geçirmede sorun çıkmayanlar:**
+- Grup kodunda `k`, konum, takma ad veya davet kodu loga yazılmıyor.
+- Rölede uyumayı engelleyen zamanlayıcı yok.
+- Adres boşken grup düğmeleri görünmüyor. Ayarlar > Gelişmiş'teki "Grup sürüşü sunucusu" alanı ise görünüyor; adres oradan girildiği için bıraktım.
+`e2e.test.ts` içindeki röle başlatma ve kapatma kodunu, yeni komutla ortak kullanmak için `relay-process.ts` dosyasına taşıdım. Yayın yapılmadı. Faz bittiği için `/cost` çalıştırabilirsin.
+STATUS: SUCCESS
+Files changed: tests/MYG.RideR.UnitTests/Groups/GroupRelayE2ETests.cs (yeni), server/relay/test/e2e-dotnet.ts (yeni), server/relay/test/relay-process.ts (yeni), server/relay/test/e2e.test.ts, server/relay/package.json, server/relay/README.md, src/MYG.RideR.Mobile/Views/GroupRidePage.xaml.cs, README.md, docs/GroupRide.md, docs/TASKS.md
+Build/Test: `dotnet test tests/MYG.RideR.UnitTests` 514 geçti, 6 atlandı (röle testleri, `RIDER_RELAY_URL` yok); `npm --prefix server/relay test` tip denetimi + 18 + 7 geçti; `npm --prefix server/relay run e2e:dotnet` 6/6 geçti; Android Debug build 0 hata, 6 CA1416 uyarısı
+Remaining: telefonda ve gerçek Cloudflare'de doğrulanmadı (donanimda dogrulanmadi), liste `docs/GroupRide.md` "Telefonda denenecekler" altında; röle yayınlanmadı
