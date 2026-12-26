@@ -1,0 +1,20 @@
+{
+  "name": "myg-rider-relay",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "wrangler dev",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run typecheck && node --test test/rules.test.ts test/room.test.ts && node --test test/e2e.test.ts"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261223.1",
+    "@types/node": "^24.19.5",
+    "typescript": "^7.1.2",
+    "wrangler": "^4.177.0"
+  }
+}

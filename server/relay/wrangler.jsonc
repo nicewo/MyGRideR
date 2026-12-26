@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "myg-rider-relay",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // Konum, takma ad ve davet kodu loglanmaz: gözlem ve log örneklemesi kapalı.
+  "observability": { "enabled": false },
+  "send_metrics": false,
+  "vars": { "ENABLED": "true" },
+  "durable_objects": {
+    "bindings": [{ "name": "ROOMS", "class_name": "GroupRoom" }]
+  },
+  // Ücretsiz planın şartı: SQLite sınıfı.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GroupRoom"] }]
+}

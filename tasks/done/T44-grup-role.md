@@ -30,3 +30,16 @@ Kaynak: `docs/TASKS.md` görev 30. Yalnız `server/relay/` klasörü. C# koduna 
 ## Verify
 `npm --prefix server/relay ci`
 `npm --prefix server/relay test`
+
+
+## Result (2026-12-26 18:38, sonnet)
+Local build: dotnet ok
+
+STATUS: SUCCESS
+Files changed: `server/relay/` (`package.json`, `package-lock.json`, `tsconfig.json`, `wrangler.jsonc`, `README.md`, `src/index.ts`, `src/room.ts`, `src/rules.ts`, `test/rules.test.ts`, `test/room.test.ts`, `test/e2e.test.ts`), `docs/TASKS.md` (görev 30)
+Build/Test: `npm --prefix server/relay ci` geçti (0 açık; `esbuild` ve `workerd` kurulum betikleri npm tarafından engellendi uyarısı var, testler yine çalıştı). `npm --prefix server/relay test` geçti: tip denetimi, 18 birim testi, 7 yerel uçtan uca testi.
+Remaining:
+- Yayın yapılmadı; gerçek Cloudflare'de ve telefonda doğrulanmadı. 12 saatlik süre dolumu yalnız sahte saatle test edildi.
+- Sözleşmedeki belirsizlik: WebSocket yolunda `notfound`, `expired` ve 16 bağlantı aşımı (`full`), HTTP 4xx yerine soket üzerinden `err` mesajıyla bildiriliyor, çünkü telefon başarısız el sıkışmanın gövdesini okuyamaz. `disabled` sözleşmedeki gibi HTTP 503; T45 istemcisi bunu durum kodundan anlamalı.
+- Yerel `wrangler dev`, hiç mesaj göndermemiş bir soketi 10. saniyede kapattığında TCP bağlantısını yaklaşık 10 sn sonra düşürüyor. Kapatma çerçevesi zamanında geliyor ve test bunu ölçüyor. Cloudflare'de de böyle olup olmadığı bilinmiyor.
+- `typescript`, `@types/node` ve `@cloudflare/workers-types` de yalnız devDependency olarak eklendi (tip denetimi için). Testler Node 22.18 veya üstünü ister.
