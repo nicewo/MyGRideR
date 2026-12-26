@@ -27,3 +27,20 @@ Kaynak: `docs/TASKS.md` görev 29. Yalnız saf kod ve test; ağ, arayüz, Androi
 
 ## Verify
 `dotnet test tests/MYG.RideR.UnitTests --nologo -v q`
+
+
+## Result (2026-12-26 18:31, sonnet)
+Local build: dotnet ok
+
+T43'ün saf kod kısmı ve testleri yazıldı; 428 testin tamamı geçti. Yalnız birim testleriyle doğrulandı, cihazda doğrulanmadı.
+`docs/GroupRide.md`'nin açıkça belirtmediği yerlerde şu kararları verdim:
+- **`welcome` içinde konumsuz üye:** eski konumu silinir, çünkü `stop` demiş olabilir. `welcome`'da hiç görünmeyen üyenin son konumu korunur.
+- **`welcome` içinde bozuk üye:** yalnız o üye atlanır. Tek bir bozuk takma ad bütün grup listesini düşürmesin diye mesajın tamamını reddetmedim.
+- **Takma ad uzunluğu:** 20 sınırı UTF-16 karakteriyle sayılıyor, yani bir emoji 2 eder. T44'teki röle aynı şekilde saymalı.
+- **Dolu liste:** yeni biri katılınca en uzun süredir bağlı olmayan üye çıkarılır.
+- **Hız bilgisi yoksa:** 15 m veya daha fazla yer değiştiren telefon 10 sn aralığıyla gönderir.
+- **Tazelik metni:** 10 sn altı "şimdi", bir saat üstü "N sa önce".
+STATUS: SUCCESS
+Files changed: `src/MYG.RideR.Core/Domain/GroupRide.cs`; `src/MYG.RideR.Application/Groups/` (`GroupCode.cs`, `GroupMessages.cs`, `GroupProtocol.cs`, `GroupSendPolicy.cs`, `GroupFreshness.cs`, `GroupMemberList.cs`); `tests/MYG.RideR.UnitTests/Groups/` (`ManualTimeProvider.cs`, `GroupCodeTests.cs`, `GroupProtocolTests.cs`, `GroupSendPolicyTests.cs`, `GroupFreshnessTests.cs`, `GroupMemberListTests.cs`); `docs/TASKS.md`
+Build/Test: `dotnet test tests/MYG.RideR.UnitTests --nologo -v q` → 428 geçti, 0 başarısız
+Remaining: Cihazda doğrulanmadı. Commit ve push yapılmadı (görev kuralı).

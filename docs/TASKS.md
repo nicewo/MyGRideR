@@ -38,7 +38,7 @@ Durum: `bekliyor` / `sürüyor` / `bitti`. Görev bitip build+test geçince sorm
 | 26 | Adres arama (Nominatim) + rota (OSRM) haritada + toplam mesafe/tahmini süre (`tasks/T41-adres-rota.md`; kalan mesafe #27 ile) | bitti | sonnet | birim testleri; cihazda doğrulanmadı |
 | 27 | Rota takibi: sıradaki dönüş kartı, sesli dönüş uyarısı, rotadan sapınca yeniden hesapla (`tasks/T42-rota-takip.md`) | bitti | sonnet | birim testleri; cihazda doğrulanmadı |
 | 28 | Harita karoları diskte saklanır (yalnız ekranda görülenler; toplu/önceden indirme yok, OSM kuralı). En az 7 gün, 300 MB sınırı, Ayarlar'da boyut + "Temizle" (`tasks/T40-harita-onbellek.md`) | bitti | sonnet | birim testleri + Android Debug build; cihazda doğrulanmadı |
-| 29 | Grup sürüşü: modeller, protokol, hesaplar (`docs/GroupRide.md`, `tasks/T43-grup-cekirdek.md`) | bekliyor | sonnet | - |
+| 29 | Grup sürüşü: modeller, protokol, hesaplar (`docs/GroupRide.md`, `tasks/T43-grup-cekirdek.md`) | bitti | sonnet | birim testleri geçti; yalnız saf kod (ağ/arayüz yok), cihazda doğrulanmadı |
 | 30 | Grup sürüşü: Cloudflare röle (`server/relay`) (`docs/GroupRide.md`, `tasks/T44-grup-role.md`) | bekliyor | sonnet | - |
 | 31 | Grup sürüşü: röle istemcisi ve servis (`docs/GroupRide.md`, `tasks/T45-grup-istemci.md`) | bekliyor | sonnet | - |
 | 32 | Grup sürüşü: ekran kapalıyken paylaşım (`docs/GroupRide.md`, `tasks/T46-grup-arkaplan.md`) | bekliyor | sonnet | - |
