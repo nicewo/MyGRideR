@@ -23,6 +23,7 @@
                         <Button.Triggers>
                             <DataTrigger TargetType="Button" Binding="{Binding IsWalk}" Value="True">
                                 <Setter Property="BackgroundColor" Value="{StaticResource NeonBlue}" />
+                                <Setter Property="TextColor" Value="{StaticResource AppBackground}" />
                             </DataTrigger>
                         </Button.Triggers>
                     </Button>
@@ -30,6 +31,7 @@
                         <Button.Triggers>
                             <DataTrigger TargetType="Button" Binding="{Binding IsBicycle}" Value="True">
                                 <Setter Property="BackgroundColor" Value="{StaticResource NeonBlue}" />
+                                <Setter Property="TextColor" Value="{StaticResource AppBackground}" />
                             </DataTrigger>
                         </Button.Triggers>
                     </Button>
@@ -37,6 +39,7 @@
                         <Button.Triggers>
                             <DataTrigger TargetType="Button" Binding="{Binding IsMotorcycle}" Value="True">
                                 <Setter Property="BackgroundColor" Value="{StaticResource NeonBlue}" />
+                                <Setter Property="TextColor" Value="{StaticResource AppBackground}" />
                             </DataTrigger>
                         </Button.Triggers>
                     </Button>
@@ -44,6 +47,7 @@
                         <Button.Triggers>
                             <DataTrigger TargetType="Button" Binding="{Binding IsCar}" Value="True">
                                 <Setter Property="BackgroundColor" Value="{StaticResource NeonBlue}" />
+                                <Setter Property="TextColor" Value="{StaticResource AppBackground}" />
                             </DataTrigger>
                         </Button.Triggers>
                     </Button>

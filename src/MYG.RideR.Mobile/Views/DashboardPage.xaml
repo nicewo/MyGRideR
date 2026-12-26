@@ -18,12 +18,14 @@
             GpsSummaryText="{Binding GpsSummaryText}" />
 
         <!--  Yatayda kadran sol sütuna taşınır; harita her zaman aynı yerde kalır.  -->
-        <Grid x:Name="Body" Grid.Row="1" ColumnDefinitions="Auto,*" RowDefinitions="Auto,*">
+        <Grid x:Name="Body" Grid.Row="1" ColumnDefinitions="Auto,*">
+
+        <!--  Kendi satırları olan ayrı ızgara: kadranın yüksekliği dönüş kartı satırını şişirip kartları aşağı itmesin.  -->
+        <Grid Grid.Column="1" RowDefinitions="Auto,*">
 
         <!--  Dönüş kartı: kadranın üstünü örtmez; yatayda yalnız sağ sütundadır.  -->
         <Border
             x:Name="TurnCard"
-            Grid.ColumnSpan="2"
             Margin="12,4"
             Padding="12,4"
             BackgroundColor="{StaticResource PanelBackground}"
@@ -59,7 +61,7 @@
             </Grid>
         </Border>
 
-        <ScrollView x:Name="Scroller" Grid.Row="1" Grid.Column="1">
+        <ScrollView x:Name="Scroller" Grid.Row="1">
             <!--  Kartların satır/sütunu koddan verilir (DashboardCards); denetimler yeniden oluşturulmaz.  -->
             <Grid
                 x:Name="CardsGrid"
@@ -230,6 +232,8 @@
 
             </Grid>
         </ScrollView>
+
+        </Grid>
 
         </Grid>
 

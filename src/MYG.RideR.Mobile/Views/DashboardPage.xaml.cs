@@ -66,15 +66,11 @@ public partial class DashboardPage : ContentPage
         ClockCard.Padding = CompassCard.Padding = landscape ? new Thickness(10, 2) : new Thickness(14, 10);
         DateLabel.IsVisible = CompassIcon.IsVisible = SatelliteCaption.IsVisible = !landscape;
 
-        Grid.SetColumn((BindableObject)TurnCard, landscape ? 1 : 0);
-        Grid.SetColumnSpan((BindableObject)TurnCard, landscape ? 1 : 2);
-
         if (landscape && Gauge.Parent == CardsGrid)
         {
             CardsGrid.Remove(Gauge);
             Grid.SetRow((BindableObject)Gauge, 0);
             Grid.SetColumnSpan((BindableObject)Gauge, 1);
-            Grid.SetRowSpan((BindableObject)Gauge, 2);
             Gauge.Margin = new Thickness(12, 0, 0, 0);
             Gauge.VerticalOptions = LayoutOptions.Center;
             Body.Add(Gauge, 0);
@@ -84,7 +80,6 @@ public partial class DashboardPage : ContentPage
             Body.Remove(Gauge);
             // Grid.Column sol sütun için 0'a ayarlanmıştı; ızgarada iki sütunu da kaplar.
             Grid.SetColumnSpan((BindableObject)Gauge, 2);
-            Grid.SetRowSpan((BindableObject)Gauge, 1);
             Gauge.Margin = new Thickness(0, 8, 0, 0);
             Gauge.VerticalOptions = LayoutOptions.Fill;
             CardsGrid.Add(Gauge);
