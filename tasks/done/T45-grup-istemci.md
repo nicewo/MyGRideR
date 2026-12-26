@@ -32,3 +32,22 @@ Kaynak: `docs/TASKS.md` görev 31. T43 `tasks/done/` içinde değilse BLOCKED de
 
 ## Verify
 `dotnet test tests/MYG.RideR.UnitTests --nologo -v q`
+
+
+## Result (2026-12-26 18:44, sonnet)
+Local build: dotnet ok
+
+T45 yazıldı: röle istemcisi (`WebSocketGroupRelayClient`) ve `GroupRideService`. 460 birim testinin tamamı geçti. Gerçek röleyle ve telefonda **cihazda doğrulanmadı**; Android projesi derlenmedi.
+Kendi verdiğim kararlar:
+- **429/503:** kalıcı hata saydım, yeniden denenmiyor.
+- **İlk bağlantı başarısızsa:** tekrar denemeden "internet yok" veya ilgili nedenle bitiyor. Yeniden bağlanma yalnız gruba bir kez girildikten sonra çalışıyor.
+- **Yeniden bağlanırken `notfound`:** "süresi doldu" olarak gösteriliyor.
+- **İmza:** `CreateAsync` ve `JoinAsync` takma ad ile rengi parametre olarak alıyor.
+- **`welcome` gelmezse:** 15 sn sonra bağlantı kopmuş sayılıyor.
+Sözleşmeyle farklar:
+- `docs/GroupRide.md` hataları `4xx/5xx {"err":...}` olarak tanımlıyor. Röle ise WebSocket isteğini reddederken bağlantıyı açıp `err` mesajı gönderiyor. İstemci iki durumu da karşılıyor.
+- Başarısız WebSocket yükseltmesinde HTTP gövdesi okunamıyor, yalnız durum koduna bakılıyor. `err` ve 1027 gövdesi yalnız grup oluştururken okunuyor.
+STATUS: SUCCESS
+Files changed: `src/MYG.RideR.Application/Abstractions/IGroupRelayClient.cs`, `src/MYG.RideR.Application/Abstractions/IGroupRideService.cs`, `src/MYG.RideR.Application/Groups/GroupRideService.cs`, `src/MYG.RideR.Application/Groups/GroupRideState.cs`, `src/MYG.RideR.Application/Groups/GroupRelayOptions.cs`, `src/MYG.RideR.Application/DependencyInjection/ApplicationServiceCollectionExtensions.cs`, `src/MYG.RideR.Infrastructure/Groups/WebSocketGroupRelayClient.cs`, `src/MYG.RideR.Infrastructure/DependencyInjection/InfrastructureServiceCollectionExtensions.cs`, `tests/MYG.RideR.UnitTests/Groups/GroupRideServiceTests.cs`, `tests/MYG.RideR.UnitTests/Groups/WebSocketGroupRelayClientTests.cs`, `tests/MYG.RideR.UnitTests/Groups/ManualTimeProvider.cs`, `docs/Architecture.md`, `docs/TASKS.md`
+Build/Test: `dotnet test tests/MYG.RideR.UnitTests --nologo -v q` → 460 geçti, 0 başarısız
+Remaining: Cihazda ve gerçek röleyle doğrulanmadı; Android derlemesi çalıştırılmadı. Commit ve push yapılmadı (görev kuralı).

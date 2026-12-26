@@ -13,6 +13,8 @@ public static class InfrastructureServiceCollectionExtensions
 
         var connectionString = new SqliteConnectionStringBuilder { DataSource = databasePath }.ToString();
         services.AddSingleton<ITripRepository>(_ => new SqliteTripRepository(connectionString));
+        services.AddSingleton<IGroupRelayClient>(provider => new Groups.WebSocketGroupRelayClient(
+            provider.GetRequiredService<MYG.RideR.Application.Groups.GroupRelayOptions>()));
         return services;
     }
 }

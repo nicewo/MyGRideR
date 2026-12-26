@@ -13,6 +13,8 @@ public static class ApplicationServiceCollectionExtensions
         services.AddSingleton<ILiveLocationFeed, LiveLocationFeed>();
         services.AddSingleton<ITripRecorder, TripRecorder>();
         services.AddSingleton<TripDeleter>();
+        services.AddSingleton<Groups.GroupRelayOptions>();
+        services.AddSingleton<IGroupRideService, Groups.GroupRideService>();
         return services;
     }
 }

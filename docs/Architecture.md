@@ -24,6 +24,11 @@ Contains .NET MAUI views, view models, UI services, controls, widgets, themes, a
 
 Contains cross-layer constants and simple shared primitives that do not belong to a specific domain layer.
 
+## Group ride
+
+`Application/Groups/GroupRideService` holds the group session: one background loop connects, reconnects and is the only sender, and the location comes only from `ILiveLocationFeed`.
+`Infrastructure/Groups/WebSocketGroupRelayClient` implements `IGroupRelayClient`; the protocol is in `docs/GroupRide.md`. An empty `GroupRelayOptions.Address` turns the feature off.
+
 ## Rules
 
 - Core has no dependency on Application, Infrastructure, or Mobile.
