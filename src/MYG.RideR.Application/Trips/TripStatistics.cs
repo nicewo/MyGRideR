@@ -16,6 +16,7 @@ public sealed record TripStatistics(
         var count = 0;
         var distance = 0.0;
         var duration = TimeSpan.Zero;
+        var stopped = TimeSpan.Zero;
         var max = 0.0;
 
         foreach (var h in headers)
@@ -23,10 +24,11 @@ public sealed record TripStatistics(
             count++;
             distance += h.DistanceKm;
             duration += h.Duration(now);
+            stopped += h.StoppedDuration;
             max = Math.Max(max, h.MaximumSpeedKmh);
         }
 
-        var average = duration.TotalHours > 0 ? distance / duration.TotalHours : 0;
+        var average = TripSummary.MovingAverageKmh(distance, duration, stopped, max);
         return new TripStatistics(count, distance, duration, average, max);
     }
 
@@ -37,6 +39,7 @@ public sealed record TripStatistics(
         var count = 0;
         var distance = 0.0;
         var duration = TimeSpan.Zero;
+        var stopped = TimeSpan.Zero;
         var max = 0.0;
 
         foreach (var trip in trips)
@@ -44,10 +47,11 @@ public sealed record TripStatistics(
             count++;
             distance += trip.DistanceKm;
             duration += trip.Duration(now);
+            stopped += TripSummary.StoppedDurationOf(trip, now);
             max = Math.Max(max, trip.MaximumSpeedKmh);
         }
 
-        var average = duration.TotalHours > 0 ? distance / duration.TotalHours : 0;
+        var average = TripSummary.MovingAverageKmh(distance, duration, stopped, max);
         return new TripStatistics(count, distance, duration, average, max);
     }
 }

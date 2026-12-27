@@ -22,16 +22,33 @@ public sealed record TripSummary(
         var speedMps = samples.Count > 0 ? samples[^1].SpeedMetersPerSecond ?? 0 : 0;
         var current = trip.Status == TripStatus.Recording ? speedMps * 3.6 : 0;
 
+        var duration = trip.Duration(now);
+        var stopped = StoppedDurationOf(trip, now);
+
         return new TripSummary(
             current,
             trip.DistanceKm,
-            trip.AverageSpeedKmh(now),
+            MovingAverageKmh(trip.DistanceKm, duration, stopped, trip.MaximumSpeedKmh),
             trip.MaximumSpeedKmh,
-            trip.Duration(now),
-            StoppedDurationOf(trip, now));
+            duration,
+            stopped);
     }
 
-    private static TimeSpan StoppedDurationOf(Trip trip, DateTimeOffset now)
+    /// <summary>
+    /// Average over moving time only: stops do not pull it down. Capped at the maximum speed, because creeping
+    /// below the stop threshold adds distance but no moving time.
+    /// </summary>
+    internal static double MovingAverageKmh(double distanceKm, TimeSpan duration, TimeSpan stopped, double maximumSpeedKmh)
+    {
+        var hours = (duration - stopped).TotalHours;
+        if (hours <= 0)
+            return 0;
+
+        var average = distanceKm / hours;
+        return maximumSpeedKmh > 0 ? Math.Min(average, maximumSpeedKmh) : average;
+    }
+
+    internal static TimeSpan StoppedDurationOf(Trip trip, DateTimeOffset now)
     {
         var samples = trip.Route.Samples;
         var stopped = TimeSpan.Zero;
