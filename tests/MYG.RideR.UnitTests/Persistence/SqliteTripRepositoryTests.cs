@@ -174,4 +174,24 @@ public sealed class SqliteTripRepositoryTests : IDisposable
         Assert.Equal(TripStatus.Recording, loaded!.Status);
         Assert.Null(loaded.EndedAt);
     }
+
+    [Fact]
+    public async Task OldDatabase_SummariesAreRecomputedOnce()
+    {
+        var trip = CreateCompletedTrip();
+        await _repo.SaveAsync(trip);
+
+        // Database from before the parked filter: wrong stored distance, version 0.
+        var cs = new SqliteConnectionStringBuilder { DataSource = _path }.ToString();
+        await using (var connection = new SqliteConnection(cs))
+        {
+            await connection.OpenAsync();
+            await using var cmd = connection.CreateCommand();
+            cmd.CommandText = "UPDATE Trips SET DistanceM = 99999; PRAGMA user_version = 0;";
+            await cmd.ExecuteNonQueryAsync();
+        }
+
+        var header = Assert.Single(await new SqliteTripRepository(cs).ListHeadersAsync());
+        Assert.Equal(trip.DistanceKm, header.DistanceKm, 6);
+    }
 }

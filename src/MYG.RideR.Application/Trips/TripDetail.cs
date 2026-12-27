@@ -31,6 +31,7 @@ public sealed record TripDetail(
 
         // Cumulative distance (km) per sample, plus the max-speed sample index and altitude bounds.
         var cumulativeKm = new double[samples.Count];
+        var parked = Enumerable.Range(0, samples.Count).Select(trip.Route.IsParkedAt).ToArray();
         var maxIndex = -1;
         var maxSpeed = double.MinValue;
         double? minAlt = null, maxAlt = null;
@@ -38,9 +39,9 @@ public sealed record TripDetail(
         {
             var s = samples[i];
             if (i > 0)
-                cumulativeKm[i] = cumulativeKm[i - 1] + samples[i - 1].DistanceMetersTo(s) / 1000;
+                cumulativeKm[i] = trip.Route.CumulativeMeters[i] / 1000;
 
-            if (s.SpeedMetersPerSecond is { } v && v <= TrackingThresholds.MaxPlausibleSpeedMps && v > maxSpeed)
+            if (!parked[i] && s.SpeedMetersPerSecond is { } v && v <= TrackingThresholds.MaxPlausibleSpeedMps && v > maxSpeed)
             {
                 maxSpeed = v;
                 maxIndex = i;
@@ -53,14 +54,19 @@ public sealed record TripDetail(
             }
         }
 
-        var track = TrackDecimator.Indices(samples.Count, MaxTrackPoints, maxIndex)
+        // GPS wander while parked is not drawn; the first parked sample keeps the spot on the map.
+        var trackIdx = Enumerable.Range(0, samples.Count).Where(i => !parked[i] || i == 0 || !parked[i - 1]).ToArray();
+        var track = TrackDecimator.Indices(trackIdx.Length, MaxTrackPoints, Array.IndexOf(trackIdx, maxIndex))
+            .Select(k => trackIdx[k])
             .Select(i => new GeoPoint(samples[i].Latitude, samples[i].Longitude))
             .ToArray();
 
         var speedIdx = Enumerable.Range(0, samples.Count).Where(i => samples[i].SpeedMetersPerSecond is not null).ToArray();
         var speedSeries = TrackDecimator.Indices(speedIdx.Length, maxChartPoints, Array.IndexOf(speedIdx, maxIndex))
-            .Select(k => samples[speedIdx[k]])
-            .Select(s => new ChartPoint((s.Timestamp - trip.StartedAt).TotalMinutes, s.SpeedMetersPerSecond!.Value * 3.6))
+            .Select(k => speedIdx[k])
+            .Select(i => new ChartPoint(
+                (samples[i].Timestamp - trip.StartedAt).TotalMinutes,
+                parked[i] ? 0 : samples[i].SpeedMetersPerSecond!.Value * 3.6))
             .ToArray();
 
         var altIdx = Enumerable.Range(0, samples.Count).Where(i => samples[i].AltitudeMeters is not null).ToArray();

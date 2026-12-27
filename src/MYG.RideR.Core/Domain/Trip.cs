@@ -56,6 +56,13 @@ public sealed class Trip
 
         Route.Add(sample);
 
+        // A parked phone indoors can report a false speed for several seconds.
+        if (Route.IsParked)
+        {
+            _recentSpeeds.Clear();
+            return;
+        }
+
         if (sample.SpeedMetersPerSecond is { } speed
             && (sample.AccuracyMeters is not { } acc || acc <= TrackingThresholds.MaxAccuracyMeters)
             && speed <= TrackingThresholds.MaxPlausibleSpeedMps)

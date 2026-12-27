@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.Data.Sqlite;
 using MYG.RideR.Application.Abstractions;
 using MYG.RideR.Application.Trips;
@@ -396,6 +397,7 @@ public sealed class SqliteTripRepository : ITripRepository
                     schema.CommandText = Schema;
                     await schema.ExecuteNonQueryAsync(ct);
                     await MigrateSamplesAsync(connection, ct);
+                    await ResetSummariesAsync(connection, ct);
                     _initialized = true;
                 }
             }
@@ -406,6 +408,28 @@ public sealed class SqliteTripRepository : ITripRepository
         }
 
         return connection;
+    }
+
+    // Bump when distance, maximum speed or stop rules change: stored summaries are cleared once and
+    // ListHeadersAsync computes them again from the samples.
+    private const int SummaryVersion = 1;
+
+    private static async Task ResetSummariesAsync(SqliteConnection connection, CancellationToken ct)
+    {
+        await using var read = connection.CreateCommand();
+        read.CommandText = "PRAGMA user_version";
+        if (Convert.ToInt32(await read.ExecuteScalarAsync(ct), CultureInfo.InvariantCulture) >= SummaryVersion)
+            return;
+
+        await using var reset = connection.CreateCommand();
+        reset.CommandText = $"""
+            BEGIN IMMEDIATE;
+            UPDATE Trips SET DistanceM = NULL, MaxSpeedKmh = NULL, StoppedSeconds = NULL
+            WHERE EXISTS (SELECT 1 FROM Samples WHERE Samples.TripId = Trips.Id);
+            PRAGMA user_version = {SummaryVersion};
+            COMMIT;
+            """;
+        await reset.ExecuteNonQueryAsync(ct);
     }
 
     private static async Task MigrateSamplesAsync(SqliteConnection connection, CancellationToken ct)

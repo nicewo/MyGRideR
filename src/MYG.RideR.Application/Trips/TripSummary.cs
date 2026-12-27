@@ -56,7 +56,7 @@ public sealed record TripSummary(
 
         for (var i = 0; i < samples.Count; i++)
         {
-            if (!IsStopped(samples[i]))
+            if (!IsStopped(samples[i]) && !trip.Route.IsParkedAt(i))
                 continue;
 
             if (i + 1 < samples.Count)
