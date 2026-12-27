@@ -124,8 +124,8 @@ public sealed class StatisticsCalculatorTests
     [Fact]
     public void Stats_ShowsDistanceDurationAverageAndMaximum()
     {
-        var text = TripNaming.Stats(30, TimeSpan.FromMinutes(30), 90);
+        var text = TripNaming.Stats(30, TimeSpan.FromMinutes(50), TimeSpan.FromMinutes(20), 90);
 
-        Assert.Equal($"{30.0:0.0} km · 00:30:00 · ort 60 km/h · max 90 km/h", text);
+        Assert.Equal($"{30.0:0.0} km · 00:50:00 · ort 60 km/h · max 90 km/h", text);
     }
 }

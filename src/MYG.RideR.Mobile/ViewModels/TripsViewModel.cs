@@ -39,7 +39,7 @@ public sealed partial class TripsViewModel : ObservableObject
     private static TripListItem ToItem(TripHeader h, DateTimeOffset now, TimeZoneInfo zone)
     {
         var start = TimeZoneInfo.ConvertTime(h.StartedAt, zone);
-        var stats = TripNaming.Stats(h.DistanceKm, h.Duration(now), h.MaximumSpeedKmh);
+        var stats = TripNaming.Stats(h.DistanceKm, h.Duration(now), h.StoppedDuration, h.MaximumSpeedKmh);
         return new TripListItem(
             h.Id,
             TripNaming.Title(h.Name, start),

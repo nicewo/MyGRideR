@@ -27,10 +27,10 @@ public static class TripNaming
     public static string DurationText(TimeSpan duration) =>
         $"{(int)duration.TotalHours:00}:{duration.Minutes:00}:{duration.Seconds:00}";
 
-    /// <summary>Distance, duration, average and maximum speed of a list row.</summary>
-    public static string Stats(double distanceKm, TimeSpan duration, double maximumSpeedKmh)
+    /// <summary>Distance, duration, average (stops excluded) and maximum speed of a list row.</summary>
+    public static string Stats(double distanceKm, TimeSpan duration, TimeSpan stopped, double maximumSpeedKmh)
     {
-        var average = duration.TotalHours > 0 ? distanceKm / duration.TotalHours : 0;
+        var average = TripSummary.MovingAverageKmh(distanceKm, duration, stopped, maximumSpeedKmh);
         return $"{distanceKm:0.0} km · {DurationText(duration)} · ort {average:0} km/h · max {maximumSpeedKmh:0} km/h";
     }
 
